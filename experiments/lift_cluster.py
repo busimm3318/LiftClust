@@ -1,0 +1,351 @@
+"""Lift clustering: give every element a height, push it up when its neighbours are far and down when they
+are near, and let the elements run downhill to the lowest points (the author's idea, developed).
+
+The idea (author): add one axis to the data (n dimensions -> n + 1). For every pair of elements, if their
+distance in the lifted space is above a reference r, push up; below r, push down. Dense regions sink,
+sparse regions rise, and the lowest (locally convex) points become the representatives.
+
+Algorithm
+    1. neighbour graph   the m nearest neighbours of every element (FAISS, exact; m = 32). A pair closer
+                         than r in the lifted space is closer than r in the plane too, so as long as fewer
+                         than m elements lie within r the graph sees every "near" pair: O(n m) per step
+                         instead of the O(n^2) of all pairs
+    2. reference r       the median distance to the (m/2)-th neighbour (scale-free: the radius that holds
+                         half of the neighbour list of a typical element)
+    3. lifting           z = 0; for T steps: near_i = #{j in N(i): |x_i - x_j|^2 + (z_i - z_j)^2 < r^2};
+                         z_i += eta r (far_i - near_i) / m  (far_i = m - near_i); z centred.
+                         Step 1 ranks the elements by local density (z ~ -density); later steps stop counting
+                         neighbours at a different height as near, which fills small hollows and deepens
+                         the main basins
+    4. downhill + merge  elements are taken from the lowest up (ToMATo, Chazal et al. 2013, on the
+                         symmetrised graph): an element with no lower neighbour starts a basin (a
+                         representative); otherwise it joins the basin of its lowest neighbour, and two
+                         basins meeting at it merge when the higher one is less persistent (its depth
+                         below this saddle) than tau. With k given, tau keeps exactly the k most persistent
+                         basins; without k, tau is set at the largest gap of the persistence diagram
+
+    lift_cluster(X, k=None, m=32, eta=..., T=...) -> labels, representatives (element indices), heights
+
+Development (design choices) on three data sets only; eta in {0.05, 0.1, 0.25} and T in {1, 5, 10, 20, 40}
+are fixed to the pair with the largest mean ARI over them with k given (ties to the smaller T): 2-D mixtures of 6 components, well apart (sep 6)
+and overlapping (sep 3), and an 8-D mixture of 20 components (10^4 elements). Evaluation with the
+defaults fixed, on data not used for the choices: scikit-learn's shape benchmarks (two moons, two
+circles, anisotropic blobs, blobs of unequal spread), an 8-D mixture of 10^5 elements, the 8x8 digits
+(1797 x 64), MNIST (70000, PCA to 50 dimensions); against k-means (k-means++, 3 starts), HDBSCAN
+(min_cluster_size n / (2k)), agglomerative Ward on the same neighbour graph (n <= 20000), mean shift
+(n <= 20000), the lifting without its iterations (T = 1: ball-count density + the same merge) and ToMATo
+with a continuous kNN density (log mean distance to the m neighbours) + the same merge, all given the true
+k where they take one; ARI and NMI against the
+true classes, and wall time.
+
+    python -m experiments.lift_cluster develop      # choose m-independent eta, T on the development data
+    python -m experiments.lift_cluster evaluate     # -> results/lift_cluster.csv
+    python -m experiments.lift_cluster scaling      # time against n (8-D mixtures, 10^4 .. 10^6)
+    python -m experiments.lift_cluster figure
+"""
+from __future__ import annotations
+
+import os
+import sys
+import time
+
+import numpy as np
+import pandas as pd
+from numba import njit
+
+RESULTS = os.path.join(os.path.dirname(__file__), "results")
+OUT = os.path.join(RESULTS, "lift_cluster.csv")
+DEV = os.path.join(RESULTS, "lift_cluster_dev.csv")
+DATA = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
+M = 32
+# fixed after develop(); None until then
+DEFAULTS = dict(eta=0.05, T=20)               # develop(): largest mean ARI with k given (0.552)
+
+
+# --------------------------------------------------------------------------------------------- algorithm
+
+def knn_graph(X, m=M):
+    """(distances, indices) of the m nearest neighbours of every element, itself excluded (FAISS, exact)."""
+    import faiss
+
+    X32 = np.ascontiguousarray(X, dtype=np.float32)
+    index = faiss.IndexFlatL2(X32.shape[1])
+    index.add(X32)
+    D, I = index.search(X32, m + 1)
+    self_first = I[:, 0] == np.arange(len(X32))
+    D = np.where(self_first[:, None], D[:, 1:], D[:, :-1])
+    I = np.where(self_first[:, None], I[:, 1:], I[:, :-1])
+    return np.sqrt(np.maximum(D, 0)).astype(np.float64), I.astype(np.int64)
+
+
+def reference_radius(D):
+    """Median distance to the (m/2)-th neighbour."""
+    return float(np.median(D[:, D.shape[1] // 2 - 1]))
+
+
+def lift(D, I, r, T, eta):
+    """Heights after T lifting steps on the neighbour graph."""
+    n, m = D.shape
+    D2, r2 = D * D, r * r
+    z = np.zeros(n)
+    for _ in range(T):
+        near = (D2 + (z[:, None] - z[I]) ** 2 < r2).sum(1)
+        z += eta * r * (m - 2 * near) / m
+        z -= z.mean()
+    return z
+
+
+@njit(cache=True)
+def _find(parent, a):
+    root = a
+    while parent[root] != root:
+        root = parent[root]
+    while parent[a] != root:
+        nxt = parent[a]
+        parent[a] = root
+        a = nxt
+    return root
+
+
+@njit(cache=True)
+def _tomato(z, order, off, adj, tau, pers):
+    """ToMATo on heights z (minima = modes). Returns the root of every element; fills pers[root] with the
+    persistence at which a root was merged (inf for the survivors)."""
+    n = len(z)
+    parent = np.full(n, -1, dtype=np.int64)
+    for v in order:
+        best = -1
+        for e in range(off[v], off[v + 1]):
+            u = adj[e]
+            if parent[u] >= 0 and (best < 0 or z[u] < z[best]):
+                best = u
+        if best < 0:
+            parent[v] = v
+            continue
+        ri = _find(parent, best)
+        parent[v] = ri
+        for e in range(off[v], off[v + 1]):
+            u = adj[e]
+            if parent[u] < 0:
+                continue
+            ru = _find(parent, u)
+            ri = _find(parent, ri)
+            if ru == ri:
+                continue
+            hi, lo = (ru, ri) if z[ru] > z[ri] else (ri, ru)
+            p = z[v] - z[hi]
+            if p < tau:
+                parent[hi] = lo
+                pers[hi] = p
+    out = np.empty(n, dtype=np.int64)
+    for v in range(n):
+        out[v] = _find(parent, v)
+    return out
+
+
+def _symmetric(I):
+    n, m = I.shape
+    src = np.repeat(np.arange(n), m)
+    dst = I.ravel()
+    a = np.concatenate([src, dst])
+    b = np.concatenate([dst, src])
+    key = np.unique(a * n + b)
+    a, b = key // n, key % n
+    off = np.zeros(n + 1, dtype=np.int64)
+    np.cumsum(np.bincount(a, minlength=n), out=off[1:])
+    return off, b.astype(np.int64)
+
+
+def merge(z, I, k=None):
+    """Basins of z on the neighbour graph, merged by persistence to k basins (or at the largest gap)."""
+    order = np.argsort(z, kind="stable")
+    off, adj = _symmetric(I)
+    pers = np.full(len(z), np.inf)
+    _tomato(z, order, off, adj, np.inf, pers)                 # full merge tree: every basin's persistence
+    p = np.sort(pers[np.isfinite(pers)])[::-1]
+    if k is None:
+        gaps = p[:-1] - p[1:] if len(p) > 1 else np.array([0.0])
+        n_keep = int(np.argmax(gaps)) + 1 if len(p) > 1 else 0   # clusters = 1 + basins above the gap
+    else:
+        n_keep = min(k - 1, len(p))
+    tau = (p[n_keep - 1] + (p[n_keep] if n_keep < len(p) else 0.0)) / 2 if n_keep > 0 else np.inf
+    if n_keep == 0:
+        tau = np.inf
+    pers2 = np.full(len(z), np.inf)
+    roots = _tomato(z, order, off, adj, tau, pers2)
+    reps, labels = np.unique(roots, return_inverse=True)
+    return labels, reps
+
+
+def lift_cluster(X, k=None, m=M, eta=None, T=None, graph=None):
+    eta = DEFAULTS["eta"] if eta is None else eta
+    T = DEFAULTS["T"] if T is None else T
+    D, I = graph if graph is not None else knn_graph(X, m)
+    r = reference_radius(D)
+    z = lift(D, I, r, T, eta)
+    labels, reps = merge(z, I, k)
+    return labels, reps, z
+
+
+# --------------------------------------------------------------------------------------------- data
+
+def dataset(name):
+    from sklearn import datasets as skd
+    from kmeans_accel import datasets
+
+    if name.startswith("gmm"):                                  # gmm-n-d-k-sep-seed
+        _, n, d, k, sep, seed = name.split("-")
+        X, y, _ = datasets.gmm(int(n), int(d), int(k), sep=float(sep), seed=int(seed))
+        return X, y
+    if name == "moons":
+        return skd.make_moons(10_000, noise=0.08, random_state=0)
+    if name == "circles":
+        return skd.make_circles(10_000, factor=0.5, noise=0.05, random_state=0)
+    if name == "aniso":
+        X, y = skd.make_blobs(10_000, centers=3, random_state=170)
+        return X @ np.array([[0.6, -0.6], [-0.4, 0.8]]), y
+    if name == "varied":
+        return skd.make_blobs(10_000, centers=3, cluster_std=[1.0, 2.5, 0.5], random_state=170)
+    if name == "digits":
+        d = skd.load_digits()
+        return d.data.astype(np.float64), d.target
+    if name == "mnist50":
+        from sklearn.decomposition import PCA
+
+        m = skd.fetch_openml("mnist_784", version=1, data_home=os.path.join(DATA, "sklearn"), as_frame=False,
+                             parser="liac-arff")
+        X = PCA(50, random_state=0).fit_transform(m.data.astype(np.float64) / 255.0)
+        return X, m.target.astype(int)
+    raise ValueError(name)
+
+
+DEV_SETS = ("gmm-4000-2-6-6.0-1", "gmm-4000-2-6-3.0-1", "gmm-10000-8-20-1.5-3")
+EVAL_SETS = ("moons", "circles", "aniso", "varied", "gmm-100000-8-20-1.5-5", "digits", "mnist50")
+
+
+# --------------------------------------------------------------------------------------------- baselines
+
+def baseline(method, X, k, graph):
+    from sklearn import cluster
+
+    n = len(X)
+    if method == "kmeans":
+        return cluster.KMeans(k, n_init=3, random_state=0).fit_predict(X)
+    if method == "hdbscan":
+        return cluster.HDBSCAN(min_cluster_size=max(5, n // (2 * k))).fit_predict(X)
+    if method == "ward":
+        from scipy.sparse import csr_matrix
+
+        D, I = graph
+        conn = csr_matrix((np.ones(I.size), (np.repeat(np.arange(n), I.shape[1]), I.ravel())), shape=(n, n))
+        return cluster.AgglomerativeClustering(k, linkage="ward", connectivity=conn).fit_predict(X)
+    if method == "meanshift":
+        bw = cluster.estimate_bandwidth(X, quantile=0.1, n_samples=min(n, 3000), random_state=0)
+        return cluster.MeanShift(bandwidth=bw, bin_seeding=True).fit_predict(X)
+    raise ValueError(method)
+
+
+def scores(y, labels):
+    from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
+
+    return float(adjusted_rand_score(y, labels)), float(normalized_mutual_info_score(y, labels))
+
+
+# --------------------------------------------------------------------------------------------- experiments
+
+DEV_GRID = [(eta, T) for eta in (0.05, 0.1, 0.25) for T in (1, 5, 10, 20, 40)]
+
+
+def develop(out=DEV):
+    rows = []
+    for name in DEV_SETS:
+        X, y = dataset(name)
+        k = len(np.unique(y))
+        graph = knn_graph(X)
+        r = reference_radius(graph[0])
+        for eta, T in DEV_GRID:
+            for kk in (k, None):
+                labels, reps, _ = lift_cluster(X, kk, eta=eta, T=T, graph=graph)
+                a, nmi = scores(y, labels)
+                rows.append(dict(data=name, eta=eta, T=T, k_given=kk is not None, clusters=len(reps), ari=a, nmi=nmi, r=r))
+        print(name, "done", flush=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(out, index=False)
+    g = df[df.k_given].groupby(["eta", "T"]).ari.agg(["mean", "min"])
+    print(df.pivot_table(index=["eta", "T"], columns=["data", "k_given"], values="ari").round(3).to_string())
+    print(g.sort_values("mean", ascending=False).round(3).head(8).to_string())
+    return df
+
+
+def evaluate(out=OUT, sets=EVAL_SETS):
+    if DEFAULTS["eta"] is None:
+        raise SystemExit("fix DEFAULTS from develop() first")
+    old = pd.read_csv(out) if os.path.exists(out) else None
+    done = set(old.data) if old is not None else set()
+    for name in sets:
+        if name in done:
+            continue
+        X, y = dataset(name)
+        X = np.ascontiguousarray(X, dtype=np.float64)
+        n, k = len(X), len(np.unique(y))
+        t0 = time.perf_counter()
+        graph = knn_graph(X)
+        t_graph = time.perf_counter() - t0
+        rows = []
+        runs = [("lift", dict()), ("lift, no k", dict(k=None)), ("lift T=1 (density + merge)", dict(T=1))]
+        for label, kw in runs:
+            t0 = time.perf_counter()
+            labels, reps, _ = lift_cluster(X, kw.get("k", k), T=kw.get("T"), graph=graph)
+            secs = time.perf_counter() - t0 + t_graph
+            a, nmi = scores(y, labels)
+            rows.append(dict(data=name, n=n, d=X.shape[1], k=k, method=label, clusters=len(reps), ari=a, nmi=nmi, seconds=secs))
+        # ToMATo with a continuous density (log mean distance to the m neighbours) and the same merge: what the
+        # lifting iterations add beyond a smooth density estimate
+        t0 = time.perf_counter()
+        labels, reps = merge(np.log(graph[0].mean(1) + 1e-300), graph[1], k)
+        a, nmi = scores(y, labels)
+        rows.append(dict(data=name, n=n, d=X.shape[1], k=k, method="ToMATo, kNN density", clusters=len(reps), ari=a,
+                         nmi=nmi, seconds=time.perf_counter() - t0 + t_graph))
+        for method in ("kmeans", "hdbscan", "ward", "meanshift"):
+            if method in ("ward", "meanshift") and n > 20_000:
+                continue
+            t0 = time.perf_counter()
+            labels = baseline(method, X, k, graph)
+            secs = time.perf_counter() - t0 + (t_graph if method == "ward" else 0.0)
+            a, nmi = scores(y, labels)
+            rows.append(dict(data=name, n=n, d=X.shape[1], k=k, method=method, clusters=len(np.unique(labels)), ari=a,
+                             nmi=nmi, seconds=secs))
+        df = pd.DataFrame(rows)
+        old = df if old is None else pd.concat([old, df], ignore_index=True)
+        old.to_csv(out, index=False)
+        print(df.round(3).to_string(index=False), flush=True)
+    return old
+
+
+def scaling(ns=(10_000, 100_000, 1_000_000), out=os.path.join(RESULTS, "lift_cluster_scaling.csv")):
+    rows = []
+    for n in ns:
+        X, y = dataset(f"gmm-{n}-8-20-1.5-7")
+        X = np.ascontiguousarray(X, dtype=np.float64)
+        t0 = time.perf_counter()
+        graph = knn_graph(X)
+        tg = time.perf_counter() - t0
+        t0 = time.perf_counter()
+        labels, reps, _ = lift_cluster(X, 20, graph=graph)
+        tl = time.perf_counter() - t0
+        rows.append(dict(n=n, method="lift (graph + lifting + merge)", seconds=tg + tl, graph_seconds=tg,
+                         ari=scores(y, labels)[0]))
+        t0 = time.perf_counter()
+        labels = baseline("kmeans", X, 20, None)
+        rows.append(dict(n=n, method="kmeans", seconds=time.perf_counter() - t0, ari=scores(y, labels)[0]))
+        if n <= 100_000:
+            t0 = time.perf_counter()
+            labels = baseline("hdbscan", X, 20, None)
+            rows.append(dict(n=n, method="hdbscan", seconds=time.perf_counter() - t0, ari=scores(y, labels)[0]))
+        print(pd.DataFrame(rows).round(3).to_string(index=False), flush=True)
+    pd.DataFrame(rows).to_csv(out, index=False)
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "evaluate"
+    {"develop": develop, "evaluate": evaluate, "scaling": scaling}[cmd]()
