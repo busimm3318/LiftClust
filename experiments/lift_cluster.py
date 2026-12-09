@@ -58,7 +58,7 @@ import time
 
 import numpy as np
 import pandas as pd
-from numba import njit
+from numba import njit, prange
 
 RESULTS = os.path.join(os.path.dirname(__file__), "results")
 OUT = os.path.join(RESULTS, "lift_cluster.csv")
@@ -71,13 +71,22 @@ DEFAULTS = dict(eta=0.05, T=20)               # develop() after the merge fix: l
 
 # --------------------------------------------------------------------------------------------- algorithm
 
-def knn_graph(X, m=M):
-    """(distances, indices) of the m nearest neighbours of every element, itself excluded (FAISS, exact)."""
+def knn_graph(X, m=M, method="exact"):
+    """(distances, indices) of the m nearest neighbours of every element, itself excluded.
+
+    method "exact": FAISS IndexFlatL2 (all pairs, O(n^2 d)); "hnsw": FAISS IndexHNSWFlat (M = 32,
+    efConstruction 80, efSearch 128), the approximate search graph-based clustering uses at scale."""
     import faiss
 
     X32 = np.ascontiguousarray(X, dtype=np.float32)
-    index = faiss.IndexFlatL2(X32.shape[1])
-    index.add(X32)
+    if method == "hnsw":
+        index = faiss.IndexHNSWFlat(X32.shape[1], 32)
+        index.hnsw.efConstruction = 80
+        index.add(X32)
+        index.hnsw.efSearch = 128
+    else:
+        index = faiss.IndexFlatL2(X32.shape[1])
+        index.add(X32)
     D, I = index.search(X32, m + 1)
     self_first = I[:, 0] == np.arange(len(X32))
     D = np.where(self_first[:, None], D[:, 1:], D[:, :-1])
@@ -90,6 +99,18 @@ def reference_radius(D):
     return float(np.median(D[:, D.shape[1] // 2 - 1]))
 
 
+@njit(cache=True, parallel=True)
+def _near_share(D2, I, z, r2, out):
+    n, m = D2.shape
+    for i in prange(n):
+        c = 0
+        for j in range(m):
+            dz = z[i] - z[I[i, j]]
+            if D2[i, j] + dz * dz < r2:
+                c += 1
+        out[i] = c / m
+
+
 def lift(D, I, r, T, eta, beta=0.0):
     """Heights after T lifting steps on the neighbour graph.
 
@@ -97,10 +118,12 @@ def lift(D, I, r, T, eta, beta=0.0):
     linearly (beta = 0: z += eta r (1 - 2 f), the rule above) or exponentially (beta > 0: f is replaced by
     (exp(beta f) - 1) / (exp(beta) - 1), so dense elements sink disproportionately; the author's variant)."""
     n, m = D.shape
-    D2, r2 = D * D, r * r
+    D2, r2 = np.ascontiguousarray(D * D), r * r
+    I = np.ascontiguousarray(I)
     z = np.zeros(n)
+    f = np.empty(n)
     for _ in range(T):
-        f = (D2 + (z[:, None] - z[I]) ** 2 < r2).sum(1) / m
+        _near_share(D2, I, z, r2, f)
         if beta > 0:
             f = np.expm1(beta * f) / np.expm1(beta)
         z += eta * r * (1.0 - 2.0 * f)
@@ -169,17 +192,44 @@ def _tomato_tree(z, order, off, adj):
     return basin, up, pers
 
 
-def _symmetric(I):
+@njit(cache=True)
+def _symmetric_nb(I):
     n, m = I.shape
-    src = np.repeat(np.arange(n), m)
-    dst = I.ravel()
-    a = np.concatenate([src, dst])
-    b = np.concatenate([dst, src])
-    key = np.unique(a * n + b)
-    a, b = key // n, key % n
-    off = np.zeros(n + 1, dtype=np.int64)
-    np.cumsum(np.bincount(a, minlength=n), out=off[1:])
-    return off, b.astype(np.int64)
+    deg = np.zeros(n + 1, dtype=np.int64)
+    for i in range(n):
+        for j in range(m):
+            deg[i + 1] += 1
+            deg[I[i, j] + 1] += 1
+    off = np.cumsum(deg)
+    pos = off[:-1].copy()
+    adj = np.empty(off[-1], dtype=np.int64)
+    for i in range(n):
+        for j in range(m):
+            u = I[i, j]
+            adj[pos[i]] = u
+            pos[i] += 1
+            adj[pos[u]] = i
+            pos[u] += 1
+    # sort every list and drop repeated edges (the same lists, in the same order, as np.unique gave)
+    off2 = np.zeros(n + 1, dtype=np.int64)
+    for i in range(n):
+        seg = np.sort(adj[off[i]:off[i + 1]])
+        w = 0
+        for t in range(len(seg)):
+            if t == 0 or seg[t] != seg[t - 1]:
+                adj[off[i] + w] = seg[t]
+                w += 1
+        off2[i + 1] = w
+    off2 = np.cumsum(off2)
+    out = np.empty(off2[-1], dtype=np.int64)
+    for i in range(n):
+        out[off2[i]:off2[i + 1]] = adj[off[i]:off[i] + off2[i + 1] - off2[i]]
+    return off2, out
+
+
+def _symmetric(I):
+    """CSR adjacency of the symmetrised neighbour graph, each list sorted and without repeats (O(n m log m))."""
+    return _symmetric_nb(np.ascontiguousarray(I, dtype=np.int64))
 
 
 def merge(z, I, k=None, tie=None):
