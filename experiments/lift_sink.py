@@ -12,6 +12,13 @@ Operationalisation (fixed before the runs)
     basin-global     the other reading of the proposal: an element is sunk from the first step the basin it runs
                      down to (downhill on the current heights) has its minimum below 0; z *= e^t, t = global step
     lift T=20 / T=1  the plain rule (references; T=20 equals section 3, which this run checks)
+    saturating       (added before any run, at the author's request: deepen fast at first, then more and more slowly,
+                     and finally not at all) an element sunk tau steps ago (tau = 1 at the step it sank) has been
+                     multiplied in all by S(tau) = 1 + A (1 - exp(-tau / kappa)), i.e. z *= S(tau) / S(tau - 1) at
+                     each step: the factor starts at 1 + A (1 - e^(-1/kappa)) and tends to 1, the total depth
+                     factor to 1 + A. A in {1, 3} (at most 2x / 4x deeper), kappa in {1, 3} (about 95 % of the
+                     deepening within 3 / 9 steps); element reading. The pair with the largest mean ARI on the three
+                     development mixtures is the one reported as "saturating"; all four are listed.
     Everything else as in section 3: m = 32, r rule, eta = 0.05, T = 20, persistence merge to the true k.
 Data: the three development mixtures and the seven evaluation sets of section 3 (exact neighbour graph).
 Measures: ARI, basins before merging, clusters, largest cluster share, share sunk at step 1, sunk elements whose
@@ -29,6 +36,11 @@ Expected before the run (from the algorithm)
        are scaled together; the landscape freezes at step 1 and the labels should equal "lift T=1".
     4. The number of basins cannot grow beyond the step-1 landscape's, so the shortfall of basins for IVF / PQ
        (sections 5 and 7) is not addressed.
+    5. saturating: the total factor is bounded by 1 + A and is about the same for every element sunk more than ~3
+       kappa steps before the end, so the re-ranking of persistence by sinking time (2) is bounded; positive factors
+       keep the order, so the effect comes only from fewer near pairs between sunk elements. Expected close to the
+       plain lift (ARI within about 0.05 on most sets), less harmful than the exponential on uneven densities, not
+       better in high dimension, and the same basin shortfall.
 
     python -m experiments.lift_sink run | report
 """
@@ -44,7 +56,8 @@ from experiments import lift_cluster as lc
 from liftclust.core import _near_share, _symmetric, _tomato_tree
 
 OUT = os.path.join(os.path.dirname(__file__), "results", "lift_sink.csv")
-MODES = ("lift T=20", "lift T=1", "element-global", "element-since", "basin-global")
+SATURATING = tuple(f"saturating A={A} kappa={k}" for A in (1, 3) for k in (1, 3))
+MODES = ("lift T=20", "lift T=1", "element-global", "element-since", "basin-global") + SATURATING
 
 
 def lift_sink(D, I, r, T, eta, mode):
@@ -61,6 +74,14 @@ def lift_sink(D, I, r, T, eta, mode):
         _near_share(D2, I, z, r2, f)
         z += eta * r * (1.0 - 2.0 * f)
         if mode in ("lift T=20", "lift T=1"):
+            continue
+        if mode.startswith("saturating"):
+            A, kappa = (float(v.split("=")[1]) for v in mode.split()[1:])
+            newly = (first < 0) & (z < 0)
+            first[newly] = t
+            tau = (t - first + 1).astype(np.float64)
+            S = lambda x: 1.0 + A * (1.0 - np.exp(-x / kappa))      # noqa: E731
+            z = np.where(first > 0, z * S(tau) / S(tau - 1), z)
             continue
         if mode.startswith("element"):
             newly = (first < 0) & (z < 0)
@@ -110,6 +131,8 @@ def report(out=OUT):
         print(col)
         print(df.pivot_table(index="data", columns="mode", values=col).round(3)[list(MODES)].to_string())
     print("lift T=20 without centring equals section 3:", df[df["mode"] == "lift T=20"].same_as_section3.all())
+    dev = df[df.data.isin(lc.DEV_SETS) & df["mode"].isin(SATURATING)].groupby("mode").ari.mean()
+    print("saturating, mean ARI on the development mixtures:", dev.round(4).to_dict(), "-> chosen:", dev.idxmax())
     return df
 
 
