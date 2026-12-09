@@ -90,16 +90,30 @@ def reference_radius(D):
     return float(np.median(D[:, D.shape[1] // 2 - 1]))
 
 
-def lift(D, I, r, T, eta):
-    """Heights after T lifting steps on the neighbour graph."""
+def lift(D, I, r, T, eta, beta=0.0):
+    """Heights after T lifting steps on the neighbour graph.
+
+    The descent of an element grows with the share f of its neighbours that are near in the lifted space:
+    linearly (beta = 0: z += eta r (1 - 2 f), the rule above) or exponentially (beta > 0: f is replaced by
+    (exp(beta f) - 1) / (exp(beta) - 1), so dense elements sink disproportionately; the author's variant)."""
     n, m = D.shape
     D2, r2 = D * D, r * r
     z = np.zeros(n)
     for _ in range(T):
-        near = (D2 + (z[:, None] - z[I]) ** 2 < r2).sum(1)
-        z += eta * r * (m - 2 * near) / m
+        f = (D2 + (z[:, None] - z[I]) ** 2 < r2).sum(1) / m
+        if beta > 0:
+            f = np.expm1(beta * f) / np.expm1(beta)
+        z += eta * r * (1.0 - 2.0 * f)
         z -= z.mean()
     return z
+
+
+def n_minima(z, I, tie):
+    """Number of basins (local minima on the symmetrised graph) before any merge."""
+    order = np.lexsort((tie, z))
+    off, adj = _symmetric(I)
+    basin, _, _ = _tomato_tree(z, order, off, adj)
+    return int((basin == np.arange(len(z))).sum())
 
 
 @njit(cache=True)
@@ -201,12 +215,12 @@ def merge(z, I, k=None, tie=None):
     return labels, reps
 
 
-def lift_cluster(X, k=None, m=M, eta=None, T=None, graph=None):
+def lift_cluster(X, k=None, m=M, eta=None, T=None, graph=None, beta=0.0):
     eta = DEFAULTS["eta"] if eta is None else eta
     T = DEFAULTS["T"] if T is None else T
     D, I = graph if graph is not None else knn_graph(X, m)
     r = reference_radius(D)
-    z = lift(D, I, r, T, eta)
+    z = lift(D, I, r, T, eta, beta)
     labels, reps = merge(z, I, k, tie=D.mean(1))
     return labels, reps, z
 
