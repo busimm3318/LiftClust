@@ -373,5 +373,56 @@ def report():
     return agg
 
 
+def figure(out=None):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    from experiments.accelerators_markov import _korean_font
+    from experiments.analyze_markov_tail import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
+
+    plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
+    df = pd.read_csv(OUT)
+    df["family"] = df.stream.str.replace(r"-s\d$", "", regex=True)
+    show = {"lift-inc": ("증분 들어 올리기", SERIES[0], "-"), "lift-recompute": ("들어 올리기, 매번 처음부터", SERIES[0], ":"),
+            "kmeans-warm": ("k-means warm start", INK, "-"), "tomato": ("ToMATo, 매번 처음부터", SERIES[2], "-"),
+            "hdbscan": ("HDBSCAN, 매번 처음부터", SERIES[3], "-")}
+    panels = [("synth-2d", "ari", "합성 2차원: 정답 일치도 (ARI)"), ("synth-5d", "ari", "합성 5차원: 정답 일치도"),
+              ("mnist-umap5", "ari", "MNIST UMAP 5차원 (누적): 정답 일치도"), ("mnist-umap5", "seconds", "MNIST: 묶음당 갱신 시간 (초, 로그)")]
+    fig, axes = plt.subplots(1, 4, figsize=(19, 4.6))
+    for ax, (fam, col, title) in zip(axes, panels):
+        g = df[df.family == fam].groupby(["method", "batch"])[col].mean()
+        for m, (lab, c, ls) in show.items():
+            s = g.loc[m]
+            ax.plot(s.index, s.values, ls, color=c, lw=1.8, label=lab)
+        if col == "seconds":
+            from matplotlib.ticker import FuncFormatter, NullFormatter
+
+            ax.set_yscale("log")
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+            ax.yaxis.set_minor_formatter(NullFormatter())
+        from matplotlib.ticker import MaxNLocator
+
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ax.set_xlabel("묶음", color=INK2)
+        ax.set_title(title, loc="left", fontsize=10.5, color=INK, fontweight="bold")
+        ax.set_facecolor(SURFACE)
+        ax.grid(True, color=GRIDLINE, lw=0.8)
+        ax.tick_params(colors=INK2, labelsize=9)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+    axes[0].axvline(10, color=INK2, lw=0.8, ls="--")
+    axes[0].text(10.3, axes[0].get_ylim()[0] + 0.02, "새 군집 등장", color=INK2, fontsize=8.5)
+    fig.legend(*axes[3].get_legend_handles_labels(), loc="lower center", ncol=5, frameon=False, fontsize=9.5, labelcolor=INK2)
+    fig.suptitle("데이터가 계속 들어올 때: 증분 들어 올리기는 사전 기준 0/3 (창이 클 때만 다시 계산보다 빠르고, 정확도·라벨 흔들림은 ToMATo·k-means에 밀림)",
+                 x=0.01, ha="left", fontsize=11.5, color=INK, fontweight="bold")
+    fig.tight_layout(rect=(0, 0.07, 1, 0.92))
+    out = out or os.path.join(FIG, "fig22_lift_stream.png")
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
-    {"run": run, "report": report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+    {"run": run, "report": report, "figure": lambda: print(figure())}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
