@@ -38,6 +38,13 @@ with a continuous kNN density (log mean distance to the m neighbours) + the same
 k where they take one; ARI and NMI against the
 true classes, and wall time.
 
+Amendments: (1) after the first evaluation pass reached the 8-D mixture, the merge was found to return more
+than k clusters when many minima tie in persistence (the lifted heights move in equal increments); it now
+builds the merge tree once and keeps exactly the k - 1 most persistent minima besides the deepest, with equal
+heights ordered by the mean neighbour distance, and the development grid was re-run with it. (2) HDBSCAN with
+scikit-learn's default min_cluster_size (5) was added after min_cluster_size n / (2k) put both shape sets in
+one cluster.
+
     python -m experiments.lift_cluster develop      # choose m-independent eta, T on the development data
     python -m experiments.lift_cluster evaluate     # -> results/lift_cluster.csv
     python -m experiments.lift_cluster scaling      # time against n (8-D mixtures, 10^4 .. 10^6)
@@ -59,7 +66,7 @@ DEV = os.path.join(RESULTS, "lift_cluster_dev.csv")
 DATA = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
 M = 32
 # fixed after develop(); None until then
-DEFAULTS = dict(eta=0.05, T=20)               # develop(): largest mean ARI with k given (0.552)
+DEFAULTS = dict(eta=0.05, T=20)               # develop() after the merge fix: largest mean ARI with k given (0.480)
 
 
 # --------------------------------------------------------------------------------------------- algorithm
@@ -108,11 +115,18 @@ def _find(parent, a):
 
 
 @njit(cache=True)
-def _tomato(z, order, off, adj, tau, pers):
-    """ToMATo on heights z (minima = modes). Returns the root of every element; fills pers[root] with the
-    persistence at which a root was merged (inf for the survivors)."""
+def _tomato_tree(z, order, off, adj):
+    """ToMATo's merge tree on heights z (minima = modes), elements taken from the lowest up.
+
+    Returns basin (the local minimum each element runs down to: the basin of its lowest already-processed
+    neighbour), up (for a merged minimum, the minimum of the set it joined) and pers (the depth of a merged
+    minimum below the saddle where it joined; inf for minima never merged).
+    """
     n = len(z)
     parent = np.full(n, -1, dtype=np.int64)
+    basin = np.full(n, -1, dtype=np.int64)
+    up = np.full(n, -1, dtype=np.int64)
+    pers = np.full(n, np.inf)
     for v in order:
         best = -1
         for e in range(off[v], off[v + 1]):
@@ -121,7 +135,9 @@ def _tomato(z, order, off, adj, tau, pers):
                 best = u
         if best < 0:
             parent[v] = v
+            basin[v] = v
             continue
+        basin[v] = basin[best]
         ri = _find(parent, best)
         parent[v] = ri
         for e in range(off[v], off[v + 1]):
@@ -133,14 +149,10 @@ def _tomato(z, order, off, adj, tau, pers):
             if ru == ri:
                 continue
             hi, lo = (ru, ri) if z[ru] > z[ri] else (ri, ru)
-            p = z[v] - z[hi]
-            if p < tau:
-                parent[hi] = lo
-                pers[hi] = p
-    out = np.empty(n, dtype=np.int64)
-    for v in range(n):
-        out[v] = _find(parent, v)
-    return out
+            parent[hi] = lo
+            up[hi] = lo
+            pers[hi] = z[v] - z[hi]
+    return basin, up, pers
 
 
 def _symmetric(I):
@@ -156,23 +168,35 @@ def _symmetric(I):
     return off, b.astype(np.int64)
 
 
-def merge(z, I, k=None):
-    """Basins of z on the neighbour graph, merged by persistence to k basins (or at the largest gap)."""
-    order = np.argsort(z, kind="stable")
+def merge(z, I, k=None, tie=None):
+    """Basins of z on the neighbour graph, merged by persistence: exactly k clusters (the k - 1 most persistent
+    minima besides the deepest), or, without k, the minima above the largest gap of the persistence diagram.
+    Equal heights are taken in the order of ``tie`` (smaller first; the mean neighbour distance by default)."""
+    tie = np.zeros(len(z)) if tie is None else tie
+    order = np.lexsort((tie, z))
     off, adj = _symmetric(I)
-    pers = np.full(len(z), np.inf)
-    _tomato(z, order, off, adj, np.inf, pers)                 # full merge tree: every basin's persistence
-    p = np.sort(pers[np.isfinite(pers)])[::-1]
+    basin, up, pers = _tomato_tree(z, order, off, adj)
+    minima = np.flatnonzero(basin == np.arange(len(z)))
+    merged = minima[np.isfinite(pers[minima])]
+    p = pers[merged]
+    rank = merged[np.lexsort((z[merged], -p))]          # most persistent first, ties to the deeper minimum
     if k is None:
-        gaps = p[:-1] - p[1:] if len(p) > 1 else np.array([0.0])
-        n_keep = int(np.argmax(gaps)) + 1 if len(p) > 1 else 0   # clusters = 1 + basins above the gap
+        ps = np.sort(p)[::-1]
+        n_keep = int(np.argmax(ps[:-1] - ps[1:])) + 1 if len(ps) > 1 else len(ps)
     else:
-        n_keep = min(k - 1, len(p))
-    tau = (p[n_keep - 1] + (p[n_keep] if n_keep < len(p) else 0.0)) / 2 if n_keep > 0 else np.inf
-    if n_keep == 0:
-        tau = np.inf
-    pers2 = np.full(len(z), np.inf)
-    roots = _tomato(z, order, off, adj, tau, pers2)
+        n_keep = max(k - int((~np.isfinite(pers[minima])).sum()), 0)
+    keep = np.zeros(len(z), dtype=bool)
+    keep[minima[~np.isfinite(pers[minima])]] = True
+    keep[rank[:n_keep]] = True
+    top = minima.copy()                                 # the surviving minimum each minimum ends up in
+    lookup = np.full(len(z), -1, dtype=np.int64)
+    lookup[minima] = np.arange(len(minima))
+    for i, mnm in enumerate(minima):
+        r = mnm
+        while not keep[r]:
+            r = up[r]
+        top[i] = r
+    roots = top[lookup[basin]]
     reps, labels = np.unique(roots, return_inverse=True)
     return labels, reps
 
@@ -183,7 +207,7 @@ def lift_cluster(X, k=None, m=M, eta=None, T=None, graph=None):
     D, I = graph if graph is not None else knn_graph(X, m)
     r = reference_radius(D)
     z = lift(D, I, r, T, eta)
-    labels, reps = merge(z, I, k)
+    labels, reps = merge(z, I, k, tie=D.mean(1))
     return labels, reps, z
 
 
@@ -233,6 +257,8 @@ def baseline(method, X, k, graph):
         return cluster.KMeans(k, n_init=3, random_state=0).fit_predict(X)
     if method == "hdbscan":
         return cluster.HDBSCAN(min_cluster_size=max(5, n // (2 * k))).fit_predict(X)
+    if method == "hdbscan (default)":
+        return cluster.HDBSCAN().fit_predict(X)
     if method == "ward":
         from scipy.sparse import csr_matrix
 
@@ -241,7 +267,10 @@ def baseline(method, X, k, graph):
         return cluster.AgglomerativeClustering(k, linkage="ward", connectivity=conn).fit_predict(X)
     if method == "meanshift":
         bw = cluster.estimate_bandwidth(X, quantile=0.1, n_samples=min(n, 3000), random_state=0)
-        return cluster.MeanShift(bandwidth=bw, bin_seeding=True).fit_predict(X)
+        try:
+            return cluster.MeanShift(bandwidth=bw, bin_seeding=True).fit_predict(X)
+        except ValueError:                              # no point near a binned seed: seed at every element
+            return cluster.MeanShift(bandwidth=bw).fit_predict(X)
     raise ValueError(method)
 
 
@@ -306,7 +335,7 @@ def evaluate(out=OUT, sets=EVAL_SETS):
         a, nmi = scores(y, labels)
         rows.append(dict(data=name, n=n, d=X.shape[1], k=k, method="ToMATo, kNN density", clusters=len(reps), ari=a,
                          nmi=nmi, seconds=time.perf_counter() - t0 + t_graph))
-        for method in ("kmeans", "hdbscan", "ward", "meanshift"):
+        for method in ("kmeans", "hdbscan", "hdbscan (default)", "ward", "meanshift"):
             if method in ("ward", "meanshift") and n > 20_000:
                 continue
             t0 = time.perf_counter()
