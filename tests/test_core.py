@@ -62,6 +62,15 @@ def test_merge_and_minima():
     assert reference_radius(D) > 0
 
 
+def test_kdtree_graph_matches_exact():
+    X, _, _ = gmm(3000, 3, 5, sep=4.0, seed=6)
+    De, Ie = knn_graph(X)
+    Dk, Ik = knn_graph(X, method="kdtree")
+    assert np.allclose(De, Dk, rtol=1e-4, atol=1e-5)
+    same = np.mean([len(np.intersect1d(Ie[i], Ik[i])) for i in range(len(X))])
+    assert same > 31.9
+
+
 @pytest.mark.parametrize("method", ["hnsw"])
 def test_approximate_graph_close_to_exact(method):
     X, _, _ = gmm(3000, 8, 10, sep=3.0, seed=4)
@@ -71,10 +80,11 @@ def test_approximate_graph_close_to_exact(method):
     assert recall > 0.95
 
 
-def test_stream_window():
+@pytest.mark.parametrize("engine", ["faiss", "kdtree"])
+def test_stream_window(engine):
     rng = np.random.default_rng(0)
     centers = np.array([[-6.0, 0.0], [6.0, 0.0]])
-    s = LiftStream()
+    s = LiftStream(engine=engine)
     for t in range(6):
         lab = rng.integers(2, size=500)
         Xb = centers[lab] + rng.normal(size=(500, 2))

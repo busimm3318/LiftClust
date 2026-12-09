@@ -42,20 +42,65 @@ def _reverse(I, D, new_rows, cand_I, cand_D, n_old):
                     D[j, w] = cand_D[a, b]
 
 
-def _search(P, rows, m):
-    import faiss
+def _search(P, rows, m, engine="faiss"):
+    """The m nearest points of P to each row of P (itself excluded): (indices, distances). engine "faiss": exact
+    FAISS search (float32 distances); "kdtree": scipy's cKDTree (float64), faster in low dimensions."""
+    if engine == "kdtree":
+        from scipy.spatial import cKDTree
 
-    idx = faiss.IndexFlatL2(P.shape[1])
-    idx.add(np.ascontiguousarray(P, dtype=np.float32))
-    Dq, Iq = idx.search(np.ascontiguousarray(P[rows], dtype=np.float32), m + 1)
-    out_I = np.full((len(rows), m), -1, dtype=np.int64)
-    out_D = np.full((len(rows), m), np.inf)
-    for a, r in enumerate(rows):
-        keep = Iq[a] != r
-        ii, dd = Iq[a][keep][:m], Dq[a][keep][:m]
-        out_I[a, :len(ii)] = ii
-        out_D[a, :len(dd)] = np.sqrt(np.maximum(dd, 0))
+        Dq, Iq = cKDTree(P).query(P[rows], m + 1, workers=-1)
+    else:
+        import faiss
+
+        idx = faiss.IndexFlatL2(P.shape[1])
+        idx.add(np.ascontiguousarray(P, dtype=np.float32))
+        Dq, Iq = idx.search(np.ascontiguousarray(P[rows], dtype=np.float32), m + 1)
+        Dq = np.sqrt(np.maximum(Dq, 0))
+    order = np.argsort(Iq == np.asarray(rows)[:, None], axis=1, kind="stable")[:, :m]   # first m that are not itself
+    out_I = np.take_along_axis(Iq, order, 1).astype(np.int64)
+    out_D = np.take_along_axis(Dq, order, 1).astype(np.float64)
     return out_I, out_D
+
+
+@njit(cache=True)
+def _neighbour_mean(z, cI, n_old):
+    """Mean height of each new point's neighbours that were already there (0 when none), summed in numpy's
+    pairwise order so the result equals np.mean on the gathered heights bit for bit."""
+    out = np.zeros(cI.shape[0])
+    buf = np.empty(cI.shape[1])
+    for a in range(cI.shape[0]):
+        L = 0
+        for b in range(cI.shape[1]):
+            j = cI[a, b]
+            if 0 <= j < n_old:
+                buf[L] = z[j]
+                L += 1
+        if L == 0:
+            continue
+        if L < 8:
+            s = 0.0
+            for t in range(L):
+                s += buf[t]
+        else:
+            r0, r1, r2, r3 = buf[0], buf[1], buf[2], buf[3]
+            r4, r5, r6, r7 = buf[4], buf[5], buf[6], buf[7]
+            t = 8
+            while t < L - (L % 8):
+                r0 += buf[t]
+                r1 += buf[t + 1]
+                r2 += buf[t + 2]
+                r3 += buf[t + 3]
+                r4 += buf[t + 4]
+                r5 += buf[t + 5]
+                r6 += buf[t + 6]
+                r7 += buf[t + 7]
+                t += 8
+            s = ((r0 + r1) + (r2 + r3)) + ((r4 + r5) + (r6 + r7))
+            while t < L:
+                s += buf[t]
+                t += 1
+        out[a] = s / L
+    return out
 
 
 def _labels(P, D, I, z, k, alpha):
@@ -70,18 +115,20 @@ class LiftStream:
         for t, Xb in enumerate(batches):
             labels = s.update(Xb, t, k, expire_before=t - window + 1)   # labels of s.P, the points in the window
 
-    ``expire_before`` drops the points that arrived before that batch (None keeps everything).
+    ``expire_before`` drops the points that arrived before that batch (None keeps everything). ``engine`` is the
+    neighbour search: "faiss" (exact, float32 distances) or "kdtree" (scipy, exact, float64; faster in low
+    dimensions).
     """
 
-    def __init__(self, m=M, alpha=ALPHA, steps=T_WARM):
-        self.m, self.alpha, self.steps = m, alpha, steps
+    def __init__(self, m=M, alpha=ALPHA, steps=T_WARM, engine="faiss"):
+        self.m, self.alpha, self.steps, self.engine = m, alpha, steps, engine
         self.P = None
 
     def update(self, Xb, t, k, expire_before=None):
         m = self.m
         if self.P is None:                                       # first batch: from scratch
             self.P, self.birth = Xb.copy(), np.full(len(Xb), t)
-            self.I, self.D = _search(self.P, np.arange(len(Xb)), m)
+            self.I, self.D = _search(self.P, np.arange(len(Xb)), m, self.engine)
             self.z = np.zeros(len(Xb))
             steps = DEFAULTS["T"]
         else:
@@ -99,16 +146,15 @@ class LiftStream:
             self.P = np.vstack([self.P, Xb])
             self.birth = np.concatenate([self.birth, np.full(len(Xb), t)])
             new_rows = np.arange(n_old, len(self.P))
-            cI, cD = _search(self.P, new_rows, m)
+            cI, cD = _search(self.P, new_rows, m, self.engine)
             self.I = np.vstack([self.I, cI])
             self.D = np.vstack([self.D, cD])
             _reverse(self.I, self.D, new_rows, cI, cD, n_old)
             short = np.flatnonzero((self.I[:n_old] < 0).any(1))   # lists that lost neighbours
             if len(short):
-                sI, sD = _search(self.P, short, m)
+                sI, sD = _search(self.P, short, m, self.engine)
                 self.I[short], self.D[short] = sI, sD
-            zn = np.array([self.z[[j for j in row if 0 <= j < n_old]].mean() if (row[(row >= 0) & (row < n_old)]).size
-                           else 0.0 for row in cI])
+            zn = _neighbour_mean(self.z, cI, n_old)
             self.z = np.concatenate([self.z, zn])
         r = reference_radius(self.D)
         D2 = np.ascontiguousarray(self.D * self.D)

@@ -40,7 +40,18 @@ def knn_graph(X, m=M, method="exact"):
     method "exact": FAISS IndexFlatL2 (all pairs, O(n^2 d)); "hnsw": FAISS IndexHNSWFlat (M = 32,
     efConstruction 80, efSearch 128), the approximate search graph-based clustering uses at scale;
     "nndescent": pynndescent's NN-descent, which builds the graph directly (0.988 neighbour recall, 6 s against
-    HNSW's 28 s on a 262k SIFT sample)."""
+    HNSW's 28 s on a 262k SIFT sample); "kdtree": scipy's cKDTree on all threads, exact neighbours with float64
+    distances, for low dimensions (the FAISS paths compute distances in float32, so the two exact graphs can
+    differ in the last bits and in the order of ties)."""
+    if method == "kdtree":
+        from scipy.spatial import cKDTree
+
+        X64 = np.ascontiguousarray(X, dtype=np.float64)
+        D, I = cKDTree(X64).query(X64, m + 1, workers=-1)
+        self_first = I[:, 0] == np.arange(len(X64))
+        D = np.where(self_first[:, None], D[:, 1:], D[:, :-1])
+        I = np.where(self_first[:, None], I[:, 1:], I[:, :-1])
+        return np.ascontiguousarray(D, dtype=np.float64), np.ascontiguousarray(I, dtype=np.int64)
     import faiss
 
     X32 = np.ascontiguousarray(X, dtype=np.float32)
@@ -162,37 +173,49 @@ def _tomato_tree(z, order, off, adj):
 
 @njit(cache=True)
 def _symmetric_nb(I):
+    """CSR lists of the symmetrised graph, every list sorted ascending without repeats: each element's own list
+    (sorted) merged with the list of elements pointing at it (ascending by construction)."""
     n, m = I.shape
-    deg = np.zeros(n + 1, dtype=np.int64)
+    F = I.copy()
+    for i in range(n):                              # insertion sort of each own list (m entries)
+        for t in range(1, m):
+            v = F[i, t]
+            q = t - 1
+            while q >= 0 and F[i, q] > v:
+                F[i, q + 1] = F[i, q]
+                q -= 1
+            F[i, q + 1] = v
+    roff = np.zeros(n + 1, dtype=np.int64)
     for i in range(n):
         for j in range(m):
-            deg[i + 1] += 1
-            deg[I[i, j] + 1] += 1
-    off = np.cumsum(deg)
-    pos = off[:-1].copy()
-    adj = np.empty(off[-1], dtype=np.int64)
-    for i in range(n):
+            roff[I[i, j] + 1] += 1
+    roff = np.cumsum(roff)
+    rpos = roff[:-1].copy()
+    radj = np.empty(n * m, dtype=np.int64)
+    for i in range(n):                              # sources in increasing order: reverse lists come out sorted
         for j in range(m):
             u = I[i, j]
-            adj[pos[i]] = u
-            pos[i] += 1
-            adj[pos[u]] = i
-            pos[u] += 1
-    # sort every list and drop repeated edges
-    off2 = np.zeros(n + 1, dtype=np.int64)
+            radj[rpos[u]] = i
+            rpos[u] += 1
+    off = np.zeros(n + 1, dtype=np.int64)
+    out = np.empty(2 * n * m, dtype=np.int64)
+    w = 0
     for i in range(n):
-        seg = np.sort(adj[off[i]:off[i + 1]])
-        w = 0
-        for t in range(len(seg)):
-            if t == 0 or seg[t] != seg[t - 1]:
-                adj[off[i] + w] = seg[t]
+        a, b, bend = 0, roff[i], roff[i + 1]
+        last = -1
+        while a < m or b < bend:
+            if b >= bend or (a < m and F[i, a] <= radj[b]):
+                v = F[i, a]
+                a += 1
+            else:
+                v = radj[b]
+                b += 1
+            if w == off[i] or v != last:
+                out[w] = v
                 w += 1
-        off2[i + 1] = w
-    off2 = np.cumsum(off2)
-    out = np.empty(off2[-1], dtype=np.int64)
-    for i in range(n):
-        out[off2[i]:off2[i + 1]] = adj[off[i]:off[i] + off2[i + 1] - off2[i]]
-    return off2, out
+                last = v
+        off[i + 1] = w
+    return off, out[:w].copy()
 
 
 def _symmetric(I):
@@ -280,8 +303,8 @@ class LiftClust:
         Step size (in units of r) and number of lifting steps (0.05, 20).
     beta : float
         0 for the linear descent; > 0 for the exponential one.
-    graph : {"exact", "hnsw", "nndescent"}
-        How the neighbour graph is built.
+    graph : {"exact", "kdtree", "hnsw", "nndescent"}
+        How the neighbour graph is built ("kdtree": exact, for low dimensions).
     shave : float
         alpha of the density-ratio shaving; 0 (default) labels every element.
 

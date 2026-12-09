@@ -109,8 +109,8 @@ def mnist_stream(n_batches=20, per=2000):
 # (LiftStream lives in the liftclust package)
 
 
-def lift_recompute(P, k, alpha=ALPHA):
-    D, I = lc.knn_graph(P)
+def lift_recompute(P, k, alpha=ALPHA, method="exact"):
+    D, I = lc.knn_graph(P, method=method)
     z = lc.lift(D, I, lc.reference_radius(D), lc.DEFAULTS["T"], lc.DEFAULTS["eta"])
     return _labels(P, D, I, z, k, alpha)
 
