@@ -35,7 +35,7 @@ from experiments import lift_tasks as lt
 RESULTS = os.path.join(os.path.dirname(__file__), "results")
 OUT = {t: os.path.join(RESULTS, f"lift_exp_{t}.csv") for t in ("dev", "eval", "ivf", "pq", "ctl", "topics", "budget")}
 BETAS = (1.0, 2.0, 4.0, 8.0)
-BETA = None                                  # fixed after develop()
+BETA = 4.0                                   # develop(): mean ARI 0.4929 (linear 0.4800; 1: 0.4772, 2: 0.4764, 8: 0.3610)
 CACHE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data", "ivf_cache")
 
 
