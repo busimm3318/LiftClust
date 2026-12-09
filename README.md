@@ -67,7 +67,7 @@ python -m experiments.common fetch                 # SIFT1M, GloVe-1.2M for the 
 python -m experiments.lift_tasks report            # verdicts from the stored CSVs
 ```
 
-See section 15 of [docs/results.md](docs/results.md) for every command.
+See section 16 of [docs/results.md](docs/results.md) for every command.
 
 ---
 
