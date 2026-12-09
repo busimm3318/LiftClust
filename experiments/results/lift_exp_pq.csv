@@ -1,0 +1,2 @@
+method,beta,train_seconds,mse,recall_at_10
+lift_exp,4.0,120.42825045799992,17026.671875,0.45267

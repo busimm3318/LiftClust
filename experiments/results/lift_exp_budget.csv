@@ -1,0 +1,157 @@
+data,L,method,protocol,draw,accuracy,clusters
+mnist,10,lift_exp,random labels,0,0.2697,10
+mnist,10,lift_exp,random labels,1,0.3031,10
+mnist,10,lift_exp,random labels,2,0.2649,10
+mnist,10,lift_exp,random labels,3,0.1292,10
+mnist,10,lift_exp,random labels,4,0.303,10
+mnist,10,lift_exp,one per cluster,0,0.3782,10
+mnist,20,lift_exp,random labels,0,0.3051,20
+mnist,20,lift_exp,random labels,1,0.3174,20
+mnist,20,lift_exp,random labels,2,0.3303,20
+mnist,20,lift_exp,random labels,3,0.3448,20
+mnist,20,lift_exp,random labels,4,0.4084,20
+mnist,20,lift_exp,one per cluster,0,0.4321,20
+mnist,50,lift_exp,random labels,0,0.5762,50
+mnist,50,lift_exp,random labels,1,0.6454,50
+mnist,50,lift_exp,random labels,2,0.5435,50
+mnist,50,lift_exp,random labels,3,0.6284,50
+mnist,50,lift_exp,random labels,4,0.5763,50
+mnist,50,lift_exp,one per cluster,0,0.7069,50
+mnist,100,lift_exp,random labels,0,0.7675,87
+mnist,100,lift_exp,random labels,1,0.7887,87
+mnist,100,lift_exp,random labels,2,0.7816,87
+mnist,100,lift_exp,random labels,3,0.803,87
+mnist,100,lift_exp,random labels,4,0.7612,87
+mnist,100,lift_exp,one per cluster,0,0.8207,87
+mnist,200,lift_exp,random labels,0,0.8198,87
+mnist,200,lift_exp,random labels,1,0.795,87
+mnist,200,lift_exp,random labels,2,0.8026,87
+mnist,200,lift_exp,random labels,3,0.8069,87
+mnist,200,lift_exp,random labels,4,0.781,87
+mnist,200,lift_exp,one per cluster,0,0.8207,87
+mnist,500,lift_exp,random labels,0,0.8148,87
+mnist,500,lift_exp,random labels,1,0.8268,87
+mnist,500,lift_exp,random labels,2,0.8252,87
+mnist,500,lift_exp,random labels,3,0.8164,87
+mnist,500,lift_exp,random labels,4,0.8194,87
+mnist,500,lift_exp,one per cluster,0,0.8207,87
+mnist,1000,lift_exp,random labels,0,0.835,87
+mnist,1000,lift_exp,random labels,1,0.8336,87
+mnist,1000,lift_exp,random labels,2,0.8305,87
+mnist,1000,lift_exp,random labels,3,0.8328,87
+mnist,1000,lift_exp,random labels,4,0.8327,87
+mnist,1000,lift_exp,one per cluster,0,0.8207,87
+fashion,10,lift_exp,random labels,0,0.1735,10
+fashion,10,lift_exp,random labels,1,0.104,10
+fashion,10,lift_exp,random labels,2,0.1948,10
+fashion,10,lift_exp,random labels,3,0.1166,10
+fashion,10,lift_exp,random labels,4,0.164,10
+fashion,10,lift_exp,one per cluster,0,0.2189,10
+fashion,20,lift_exp,random labels,0,0.2419,20
+fashion,20,lift_exp,random labels,1,0.1553,20
+fashion,20,lift_exp,random labels,2,0.1523,20
+fashion,20,lift_exp,random labels,3,0.1604,20
+fashion,20,lift_exp,random labels,4,0.1855,20
+fashion,20,lift_exp,one per cluster,0,0.2613,20
+fashion,50,lift_exp,random labels,0,0.2692,50
+fashion,50,lift_exp,random labels,1,0.2641,50
+fashion,50,lift_exp,random labels,2,0.2527,50
+fashion,50,lift_exp,random labels,3,0.2553,50
+fashion,50,lift_exp,random labels,4,0.2976,50
+fashion,50,lift_exp,one per cluster,0,0.3271,50
+fashion,100,lift_exp,random labels,0,0.4346,100
+fashion,100,lift_exp,random labels,1,0.5383,100
+fashion,100,lift_exp,random labels,2,0.5586,100
+fashion,100,lift_exp,random labels,3,0.5328,100
+fashion,100,lift_exp,random labels,4,0.5097,100
+fashion,100,lift_exp,one per cluster,0,0.5956,100
+fashion,200,lift_exp,random labels,0,0.6402,146
+fashion,200,lift_exp,random labels,1,0.6579,146
+fashion,200,lift_exp,random labels,2,0.6746,146
+fashion,200,lift_exp,random labels,3,0.6154,146
+fashion,200,lift_exp,random labels,4,0.6744,146
+fashion,200,lift_exp,one per cluster,0,0.6935,146
+fashion,500,lift_exp,random labels,0,0.6969,146
+fashion,500,lift_exp,random labels,1,0.6862,146
+fashion,500,lift_exp,random labels,2,0.6976,146
+fashion,500,lift_exp,random labels,3,0.6881,146
+fashion,500,lift_exp,random labels,4,0.711,146
+fashion,500,lift_exp,one per cluster,0,0.6935,146
+fashion,1000,lift_exp,random labels,0,0.7167,146
+fashion,1000,lift_exp,random labels,1,0.7081,146
+fashion,1000,lift_exp,random labels,2,0.7109,146
+fashion,1000,lift_exp,random labels,3,0.7043,146
+fashion,1000,lift_exp,random labels,4,0.7021,146
+fashion,1000,lift_exp,one per cluster,0,0.6935,146
+news,10,lift_exp,random labels,0,0.04217506631299735,10
+news,10,lift_exp,random labels,1,0.08355437665782493,10
+news,10,lift_exp,random labels,2,0.052519893899204244,10
+news,10,lift_exp,random labels,3,0.04668435013262599,10
+news,10,lift_exp,random labels,4,0.050397877984084884,10
+news,10,lift_exp,one per cluster,0,0.0713527851458886,10
+news,20,lift_exp,random labels,0,0.10079575596816977,20
+news,20,lift_exp,random labels,1,0.11883289124668435,20
+news,20,lift_exp,random labels,2,0.07877984084880636,20
+news,20,lift_exp,random labels,3,0.0896551724137931,20
+news,20,lift_exp,random labels,4,0.06021220159151194,20
+news,20,lift_exp,one per cluster,0,0.11458885941644563,20
+news,50,lift_exp,random labels,0,0.17586206896551723,50
+news,50,lift_exp,random labels,1,0.17692307692307693,50
+news,50,lift_exp,random labels,2,0.2273209549071618,50
+news,50,lift_exp,random labels,3,0.2557029177718833,50
+news,50,lift_exp,random labels,4,0.2602122015915119,50
+news,50,lift_exp,one per cluster,0,0.2493368700265252,50
+news,100,lift_exp,random labels,0,0.2596816976127321,60
+news,100,lift_exp,random labels,1,0.23607427055702918,60
+news,100,lift_exp,random labels,2,0.24641909814323606,60
+news,100,lift_exp,random labels,3,0.30053050397877984,60
+news,100,lift_exp,random labels,4,0.25517241379310346,60
+news,100,lift_exp,one per cluster,0,0.3212201591511936,60
+news,200,lift_exp,random labels,0,0.36153846153846153,60
+news,200,lift_exp,random labels,1,0.3037135278514589,60
+news,200,lift_exp,random labels,2,0.3119363395225464,60
+news,200,lift_exp,random labels,3,0.3347480106100796,60
+news,200,lift_exp,random labels,4,0.3010610079575597,60
+news,200,lift_exp,one per cluster,0,0.3212201591511936,60
+news,500,lift_exp,random labels,0,0.3814323607427056,60
+news,500,lift_exp,random labels,1,0.3639257294429708,60
+news,500,lift_exp,random labels,2,0.3676392572944297,60
+news,500,lift_exp,random labels,3,0.373209549071618,60
+news,500,lift_exp,random labels,4,0.36923076923076925,60
+news,500,lift_exp,one per cluster,0,0.3212201591511936,60
+news,1000,lift_exp,random labels,0,0.3859416445623342,60
+news,1000,lift_exp,random labels,1,0.3819628647214854,60
+news,1000,lift_exp,random labels,2,0.37612732095490714,60
+news,1000,lift_exp,random labels,3,0.3925729442970822,60
+news,1000,lift_exp,random labels,4,0.38806366047745355,60
+news,1000,lift_exp,one per cluster,0,0.3212201591511936,60
+digits,10,lift_exp,random labels,0,0.475,10
+digits,10,lift_exp,random labels,1,0.3861111111111111,10
+digits,10,lift_exp,random labels,2,0.375,10
+digits,10,lift_exp,random labels,3,0.4305555555555556,10
+digits,10,lift_exp,random labels,4,0.4166666666666667,10
+digits,10,lift_exp,one per cluster,0,0.7472222222222222,10
+digits,20,lift_exp,random labels,0,0.6416666666666667,11
+digits,20,lift_exp,random labels,1,0.6194444444444445,11
+digits,20,lift_exp,random labels,2,0.7583333333333333,11
+digits,20,lift_exp,random labels,3,0.7194444444444444,11
+digits,20,lift_exp,random labels,4,0.6055555555555555,11
+digits,20,lift_exp,one per cluster,0,0.7888888888888889,11
+digits,50,lift_exp,random labels,0,0.6944444444444444,11
+digits,50,lift_exp,random labels,1,0.7888888888888889,11
+digits,50,lift_exp,random labels,2,0.7861111111111111,11
+digits,50,lift_exp,random labels,3,0.7888888888888889,11
+digits,50,lift_exp,random labels,4,0.7055555555555556,11
+digits,50,lift_exp,one per cluster,0,0.7888888888888889,11
+digits,100,lift_exp,random labels,0,0.7888888888888889,11
+digits,100,lift_exp,random labels,1,0.7888888888888889,11
+digits,100,lift_exp,random labels,2,0.7861111111111111,11
+digits,100,lift_exp,random labels,3,0.7861111111111111,11
+digits,100,lift_exp,random labels,4,0.7888888888888889,11
+digits,100,lift_exp,one per cluster,0,0.7888888888888889,11
+digits,200,lift_exp,random labels,0,0.7888888888888889,11
+digits,200,lift_exp,random labels,1,0.7888888888888889,11
+digits,200,lift_exp,random labels,2,0.7888888888888889,11
+digits,200,lift_exp,random labels,3,0.7861111111111111,11
+digits,200,lift_exp,random labels,4,0.7861111111111111,11
+digits,200,lift_exp,one per cluster,0,0.7888888888888889,11
