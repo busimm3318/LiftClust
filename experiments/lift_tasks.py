@@ -382,6 +382,107 @@ def report():
     return verdict
 
 
+def figure(out=None):
+    """Where lift clustering stands: shape benchmarks, IVF search, and the k = L test."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
+
+    from experiments.accelerators_markov import _korean_font
+    from experiments.analyze_markov_tail import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
+    from experiments.ivf_markov import OUT as IVF_OUT
+    from experiments.lift_cluster import OUT as EVAL_OUT
+
+    plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
+    col = {"lift": SERIES[0], "kmeans": INK, "ToMATo, kNN density": SERIES[2], "hdbscan (default)": SERIES[3],
+           "ward": SERIES[1]}
+    name = {"lift": "들어 올리기", "kmeans": "k-means", "ToMATo, kNN density": "ToMATo + kNN 밀도",
+            "hdbscan (default)": "HDBSCAN (기본값)", "ward": "Ward (같은 이웃 그래프)"}
+    fig = plt.figure(figsize=(17, 9.6))
+    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1])
+
+    def style(ax, title):
+        ax.set_facecolor(SURFACE)
+        ax.grid(True, color=GRIDLINE, lw=0.8)
+        ax.tick_params(colors=INK2, labelsize=9)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(title, loc="left", fontsize=11, color=INK, fontweight="bold")
+
+    # (1) general clustering benchmarks
+    ax = fig.add_subplot(gs[0, :2])
+    ev = pd.read_csv(EVAL_OUT)
+    sets = ["moons", "circles", "aniso", "varied", "gmm-100000-8-20-1.5-5", "digits", "mnist50"]
+    lab = ["반달 2개", "동심원 2개", "비스듬한\n덩어리 3개", "퍼짐이 다른\n덩어리 3개", "8차원 혼합\n10만 개", "숫자 8x8\n(64차원)",
+           "MNIST\n(PCA 50차원)"]
+    meths = ["lift", "ToMATo, kNN density", "kmeans", "hdbscan (default)", "ward"]
+    w = 0.16
+    for j, m in enumerate(meths):
+        v = [ev[(ev.data == s) & (ev.method == m)].ari.mean() if ((ev.data == s) & (ev.method == m)).any() else np.nan
+             for s in sets]
+        ax.bar(np.arange(len(sets)) + (j - 2) * w, v, w * 0.92, color=col[m], label=name[m])
+    ax.set_xticks(np.arange(len(sets)), lab, fontsize=9, color=INK2)
+    ax.set_ylabel("정답과의 일치도 (ARI)", color=INK2)
+    ax.set_ylim(-0.02, 1.25)
+    ax.set_yticks(np.arange(0, 1.01, 0.2))
+    ax.legend(frameon=False, fontsize=8.5, ncol=5, loc="upper left", labelcolor=INK2)
+    style(ax, "일반 군집 평가: 저차원 모양에는 강하고, 고차원에서는 뒤진다 (k는 정답 수)")
+
+    # (2, 3) IVF search
+    lift = pd.read_csv(OUT["ivf"])
+    ref = pd.read_csv(IVF_OUT)
+    for i, (ds, title) in enumerate((("sift", "IVF 검색, SIFT 100만"), ("glove", "IVF 검색, GloVe 118만"))):
+        ax = fig.add_subplot(gs[0, 2 + i])
+        for m, df in (("kmeans", ref[(ref.dataset == ds) & (ref.method == "faiss25")]), ("lift", lift[lift.dataset == ds])):
+            g = df.groupby("nprobe")[["recall", "ndis"]].mean().reset_index()
+            ax.plot(g.ndis, 100 * g.recall, "-o", ms=3.5, lw=1.8, color=col[m],
+                    label="FAISS k-means (칸 1,024개)" if m == "kmeans" else
+                    f"들어 올리기 (칸 {int(df.clusters.mean())}개)")
+        ax.set_xscale("log")
+        ax.xaxis.set_major_locator(LogLocator(base=10, subs=(1.0,)))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:,.0f}"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("질의 하나가 비교한 벡터 수 (로그)", color=INK2)
+        ax.set_ylabel("재현율@10 (%)", color=INK2)
+        ax.legend(frameon=False, fontsize=8.5, loc="lower right", labelcolor=INK2)
+        style(ax, title)
+
+    # (4-7) k = L, one label per cluster
+    b = pd.read_csv(OUT["budget"])
+    g = b.groupby(["protocol", "data", "L", "method"]).accuracy.mean()
+    cl = b[b.method == "lift"].groupby(["data", "L"]).clusters.first()
+    for i, (ds, title) in enumerate((("mnist", "MNIST"), ("fashion", "Fashion-MNIST"), ("news", "20 Newsgroups"),
+                                     ("digits", "숫자 8x8"))):
+        ax = fig.add_subplot(gs[1, i])
+        for m, ls in (("kmeans", "-"), ("lift", "-")):
+            s = g.loc[("one per cluster", ds)].xs(m, level="method")
+            ax.plot(s.index, 100 * s.values, ls, marker="o", ms=4, lw=1.8, color=col[m],
+                    label="k-means + TypiClust 대표점" if m == "kmeans" else "들어 올리기 + 분지 최저점")
+        r = g.loc[("one per cluster, 1-NN", ds)].xs("random", level="method")
+        ax.plot(r.index, 100 * r.values, ":", marker="o", ms=3, lw=1.4, color=INK2, label="무작위로 뽑아 1-NN")
+        cap = int(cl.loc[ds].max())
+        ax.axvline(cap, color=SERIES[0], lw=1, ls="--")
+        lo, hi = ax.get_ylim()
+        ax.text(cap, hi - 0.01 * (hi - lo), f" 분지 최대 {cap}개", color=SERIES[0], fontsize=8.5, va="top")
+        ax.set_xscale("log")
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        ax.xaxis.set_minor_formatter(NullFormatter())
+        ax.set_xlabel("라벨 예산 = 군집 수", color=INK2)
+        ax.set_ylabel("시험 정확도 (%)", color=INK2)
+        if i == 0:
+            ax.legend(frameon=False, fontsize=8.5, loc="lower right", labelcolor=INK2)
+        style(ax, f"군집마다 라벨 1개: {title}")
+    fig.suptitle("들어 올리기 군집: k-means를 대체할 수 있는가 (IVF·PQ·준지도 분류·주제 군집 0/4, 군집 수 = 라벨 수 가설 불성립)",
+                 x=0.01, ha="left", fontsize=12.5, color=INK, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    out = out or os.path.join(FIG, "fig21_lift_clustering.png")
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
     {"ivf": ivf, "pq": pq, "ctl": ctl, "topics": topics, "report": report, "budget": budget,
-     "budget_report": budget_report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+     "budget_report": budget_report, "figure": lambda: print(figure())}[sys.argv[1] if len(sys.argv) > 1 else "report"]()

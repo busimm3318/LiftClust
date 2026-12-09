@@ -1,0 +1,1223 @@
+data,L,method,seed,protocol,draw,accuracy,clusters
+mnist,10,lift,0,random labels,0,0.2275,10
+mnist,10,lift,0,random labels,1,0.3182,10
+mnist,10,lift,0,random labels,2,0.279,10
+mnist,10,lift,0,random labels,3,0.2073,10
+mnist,10,lift,0,random labels,4,0.2589,10
+mnist,10,lift,0,one per cluster,0,0.3184,10
+mnist,10,lift,0,"one per cluster, 1-NN",0,0.308,10
+mnist,10,kmeans,0,random labels,0,0.3512,10
+mnist,10,kmeans,0,random labels,1,0.3373,10
+mnist,10,kmeans,0,random labels,2,0.3113,10
+mnist,10,kmeans,0,random labels,3,0.3031,10
+mnist,10,kmeans,0,random labels,4,0.3275,10
+mnist,10,kmeans,0,one per cluster,0,0.5698,10
+mnist,10,kmeans,0,"one per cluster, 1-NN",0,0.5271,10
+mnist,10,kmeans,1,random labels,0,0.3109,10
+mnist,10,kmeans,1,random labels,1,0.3316,10
+mnist,10,kmeans,1,random labels,2,0.3178,10
+mnist,10,kmeans,1,random labels,3,0.2916,10
+mnist,10,kmeans,1,random labels,4,0.3151,10
+mnist,10,kmeans,1,one per cluster,0,0.5097,10
+mnist,10,kmeans,1,"one per cluster, 1-NN",0,0.4723,10
+mnist,10,kmeans,2,random labels,0,0.3906,10
+mnist,10,kmeans,2,random labels,1,0.305,10
+mnist,10,kmeans,2,random labels,2,0.2386,10
+mnist,10,kmeans,2,random labels,3,0.2971,10
+mnist,10,kmeans,2,random labels,4,0.3146,10
+mnist,10,kmeans,2,one per cluster,0,0.5035,10
+mnist,10,kmeans,2,"one per cluster, 1-NN",0,0.4756,10
+mnist,10,kmeans,3,random labels,0,0.3658,10
+mnist,10,kmeans,3,random labels,1,0.2899,10
+mnist,10,kmeans,3,random labels,2,0.2665,10
+mnist,10,kmeans,3,random labels,3,0.2906,10
+mnist,10,kmeans,3,random labels,4,0.2853,10
+mnist,10,kmeans,3,one per cluster,0,0.5739,10
+mnist,10,kmeans,3,"one per cluster, 1-NN",0,0.5155,10
+mnist,10,kmeans,4,random labels,0,0.3987,10
+mnist,10,kmeans,4,random labels,1,0.2888,10
+mnist,10,kmeans,4,random labels,2,0.2233,10
+mnist,10,kmeans,4,random labels,3,0.2943,10
+mnist,10,kmeans,4,random labels,4,0.2856,10
+mnist,10,kmeans,4,one per cluster,0,0.5146,10
+mnist,10,kmeans,4,"one per cluster, 1-NN",0,0.4836,10
+mnist,10,random,0,"one per cluster, 1-NN",0,0.3844,10
+mnist,10,random,0,"one per cluster, 1-NN",1,0.2525,10
+mnist,10,random,0,"one per cluster, 1-NN",2,0.3864,10
+mnist,10,random,0,"one per cluster, 1-NN",3,0.4043,10
+mnist,10,random,0,"one per cluster, 1-NN",4,0.3275,10
+mnist,20,lift,0,random labels,0,0.3091,20
+mnist,20,lift,0,random labels,1,0.326,20
+mnist,20,lift,0,random labels,2,0.3554,20
+mnist,20,lift,0,random labels,3,0.3499,20
+mnist,20,lift,0,random labels,4,0.4241,20
+mnist,20,lift,0,one per cluster,0,0.3971,20
+mnist,20,lift,0,"one per cluster, 1-NN",0,0.3866,20
+mnist,20,kmeans,0,random labels,0,0.4864,20
+mnist,20,kmeans,0,random labels,1,0.6382,20
+mnist,20,kmeans,0,random labels,2,0.3938,20
+mnist,20,kmeans,0,random labels,3,0.6392,20
+mnist,20,kmeans,0,random labels,4,0.6227,20
+mnist,20,kmeans,0,one per cluster,0,0.7165,20
+mnist,20,kmeans,0,"one per cluster, 1-NN",0,0.6685,20
+mnist,20,kmeans,1,random labels,0,0.4826,20
+mnist,20,kmeans,1,random labels,1,0.5263,20
+mnist,20,kmeans,1,random labels,2,0.4211,20
+mnist,20,kmeans,1,random labels,3,0.6559,20
+mnist,20,kmeans,1,random labels,4,0.6173,20
+mnist,20,kmeans,1,one per cluster,0,0.6839,20
+mnist,20,kmeans,1,"one per cluster, 1-NN",0,0.6697,20
+mnist,20,kmeans,2,random labels,0,0.4092,20
+mnist,20,kmeans,2,random labels,1,0.6336,20
+mnist,20,kmeans,2,random labels,2,0.4002,20
+mnist,20,kmeans,2,random labels,3,0.571,20
+mnist,20,kmeans,2,random labels,4,0.5818,20
+mnist,20,kmeans,2,one per cluster,0,0.702,20
+mnist,20,kmeans,2,"one per cluster, 1-NN",0,0.6546,20
+mnist,20,kmeans,3,random labels,0,0.4593,20
+mnist,20,kmeans,3,random labels,1,0.5922,20
+mnist,20,kmeans,3,random labels,2,0.4254,20
+mnist,20,kmeans,3,random labels,3,0.637,20
+mnist,20,kmeans,3,random labels,4,0.5573,20
+mnist,20,kmeans,3,one per cluster,0,0.6609,20
+mnist,20,kmeans,3,"one per cluster, 1-NN",0,0.6347,20
+mnist,20,kmeans,4,random labels,0,0.4505,20
+mnist,20,kmeans,4,random labels,1,0.5948,20
+mnist,20,kmeans,4,random labels,2,0.407,20
+mnist,20,kmeans,4,random labels,3,0.6284,20
+mnist,20,kmeans,4,random labels,4,0.6046,20
+mnist,20,kmeans,4,one per cluster,0,0.6786,20
+mnist,20,kmeans,4,"one per cluster, 1-NN",0,0.6587,20
+mnist,20,random,0,"one per cluster, 1-NN",0,0.4781,20
+mnist,20,random,0,"one per cluster, 1-NN",1,0.48,20
+mnist,20,random,0,"one per cluster, 1-NN",2,0.398,20
+mnist,20,random,0,"one per cluster, 1-NN",3,0.4321,20
+mnist,20,random,0,"one per cluster, 1-NN",4,0.5089,20
+mnist,50,lift,0,random labels,0,0.5814,50
+mnist,50,lift,0,random labels,1,0.6822,50
+mnist,50,lift,0,random labels,2,0.6376,50
+mnist,50,lift,0,random labels,3,0.7096,50
+mnist,50,lift,0,random labels,4,0.6051,50
+mnist,50,lift,0,one per cluster,0,0.6959,50
+mnist,50,lift,0,"one per cluster, 1-NN",0,0.7498,50
+mnist,50,kmeans,0,random labels,0,0.6339,50
+mnist,50,kmeans,0,random labels,1,0.7158,50
+mnist,50,kmeans,0,random labels,2,0.6708,50
+mnist,50,kmeans,0,random labels,3,0.7237,50
+mnist,50,kmeans,0,random labels,4,0.6752,50
+mnist,50,kmeans,0,one per cluster,0,0.8233,50
+mnist,50,kmeans,0,"one per cluster, 1-NN",0,0.7871,50
+mnist,50,kmeans,1,random labels,0,0.6752,50
+mnist,50,kmeans,1,random labels,1,0.6906,50
+mnist,50,kmeans,1,random labels,2,0.6352,50
+mnist,50,kmeans,1,random labels,3,0.7063,50
+mnist,50,kmeans,1,random labels,4,0.6045,50
+mnist,50,kmeans,1,one per cluster,0,0.8201,50
+mnist,50,kmeans,1,"one per cluster, 1-NN",0,0.7973,50
+mnist,50,kmeans,2,random labels,0,0.6831,50
+mnist,50,kmeans,2,random labels,1,0.7024,50
+mnist,50,kmeans,2,random labels,2,0.633,50
+mnist,50,kmeans,2,random labels,3,0.7152,50
+mnist,50,kmeans,2,random labels,4,0.6277,50
+mnist,50,kmeans,2,one per cluster,0,0.8264,50
+mnist,50,kmeans,2,"one per cluster, 1-NN",0,0.7852,50
+mnist,50,kmeans,3,random labels,0,0.6495,50
+mnist,50,kmeans,3,random labels,1,0.7088,50
+mnist,50,kmeans,3,random labels,2,0.6529,50
+mnist,50,kmeans,3,random labels,3,0.6804,50
+mnist,50,kmeans,3,random labels,4,0.6318,50
+mnist,50,kmeans,3,one per cluster,0,0.8182,50
+mnist,50,kmeans,3,"one per cluster, 1-NN",0,0.784,50
+mnist,50,kmeans,4,random labels,0,0.6708,50
+mnist,50,kmeans,4,random labels,1,0.7298,50
+mnist,50,kmeans,4,random labels,2,0.6396,50
+mnist,50,kmeans,4,random labels,3,0.7189,50
+mnist,50,kmeans,4,random labels,4,0.6546,50
+mnist,50,kmeans,4,one per cluster,0,0.8384,50
+mnist,50,kmeans,4,"one per cluster, 1-NN",0,0.7989,50
+mnist,50,random,0,"one per cluster, 1-NN",0,0.619,50
+mnist,50,random,0,"one per cluster, 1-NN",1,0.542,50
+mnist,50,random,0,"one per cluster, 1-NN",2,0.6728,50
+mnist,50,random,0,"one per cluster, 1-NN",3,0.6437,50
+mnist,50,random,0,"one per cluster, 1-NN",4,0.6143,50
+mnist,100,lift,0,random labels,0,0.7554,94
+mnist,100,lift,0,random labels,1,0.7736,94
+mnist,100,lift,0,random labels,2,0.8228,94
+mnist,100,lift,0,random labels,3,0.7929,94
+mnist,100,lift,0,random labels,4,0.7863,94
+mnist,100,lift,0,one per cluster,0,0.8454,94
+mnist,100,lift,0,"one per cluster, 1-NN",0,0.7907,94
+mnist,100,kmeans,0,random labels,0,0.7272,100
+mnist,100,kmeans,0,random labels,1,0.7724,100
+mnist,100,kmeans,0,random labels,2,0.7326,100
+mnist,100,kmeans,0,random labels,3,0.757,100
+mnist,100,kmeans,0,random labels,4,0.7611,100
+mnist,100,kmeans,0,one per cluster,0,0.8847,100
+mnist,100,kmeans,0,"one per cluster, 1-NN",0,0.8528,100
+mnist,100,kmeans,1,random labels,0,0.7311,100
+mnist,100,kmeans,1,random labels,1,0.8094,100
+mnist,100,kmeans,1,random labels,2,0.7487,100
+mnist,100,kmeans,1,random labels,3,0.7672,100
+mnist,100,kmeans,1,random labels,4,0.7513,100
+mnist,100,kmeans,1,one per cluster,0,0.8821,100
+mnist,100,kmeans,1,"one per cluster, 1-NN",0,0.8523,100
+mnist,100,kmeans,2,random labels,0,0.7327,100
+mnist,100,kmeans,2,random labels,1,0.767,100
+mnist,100,kmeans,2,random labels,2,0.7077,100
+mnist,100,kmeans,2,random labels,3,0.7752,100
+mnist,100,kmeans,2,random labels,4,0.7677,100
+mnist,100,kmeans,2,one per cluster,0,0.8856,100
+mnist,100,kmeans,2,"one per cluster, 1-NN",0,0.8484,100
+mnist,100,kmeans,3,random labels,0,0.7555,100
+mnist,100,kmeans,3,random labels,1,0.769,100
+mnist,100,kmeans,3,random labels,2,0.7534,100
+mnist,100,kmeans,3,random labels,3,0.7589,100
+mnist,100,kmeans,3,random labels,4,0.7926,100
+mnist,100,kmeans,3,one per cluster,0,0.8861,100
+mnist,100,kmeans,3,"one per cluster, 1-NN",0,0.8514,100
+mnist,100,kmeans,4,random labels,0,0.7462,100
+mnist,100,kmeans,4,random labels,1,0.7844,100
+mnist,100,kmeans,4,random labels,2,0.742,100
+mnist,100,kmeans,4,random labels,3,0.7954,100
+mnist,100,kmeans,4,random labels,4,0.7918,100
+mnist,100,kmeans,4,one per cluster,0,0.8959,100
+mnist,100,kmeans,4,"one per cluster, 1-NN",0,0.852,100
+mnist,100,random,0,"one per cluster, 1-NN",0,0.7471,100
+mnist,100,random,0,"one per cluster, 1-NN",1,0.7515,100
+mnist,100,random,0,"one per cluster, 1-NN",2,0.7188,100
+mnist,100,random,0,"one per cluster, 1-NN",3,0.7237,100
+mnist,100,random,0,"one per cluster, 1-NN",4,0.728,100
+mnist,200,lift,0,random labels,0,0.8057,94
+mnist,200,lift,0,random labels,1,0.8043,94
+mnist,200,lift,0,random labels,2,0.8133,94
+mnist,200,lift,0,random labels,3,0.8015,94
+mnist,200,lift,0,random labels,4,0.8028,94
+mnist,200,lift,0,one per cluster,0,0.8454,94
+mnist,200,lift,0,"one per cluster, 1-NN",0,0.7907,94
+mnist,200,kmeans,0,random labels,0,0.8298,200
+mnist,200,kmeans,0,random labels,1,0.8461,200
+mnist,200,kmeans,0,random labels,2,0.8097,200
+mnist,200,kmeans,0,random labels,3,0.8364,200
+mnist,200,kmeans,0,random labels,4,0.8282,200
+mnist,200,kmeans,0,one per cluster,0,0.9125,200
+mnist,200,kmeans,0,"one per cluster, 1-NN",0,0.8859,200
+mnist,200,kmeans,1,random labels,0,0.8255,200
+mnist,200,kmeans,1,random labels,1,0.8105,200
+mnist,200,kmeans,1,random labels,2,0.8339,200
+mnist,200,kmeans,1,random labels,3,0.8528,200
+mnist,200,kmeans,1,random labels,4,0.8432,200
+mnist,200,kmeans,1,one per cluster,0,0.9128,200
+mnist,200,kmeans,1,"one per cluster, 1-NN",0,0.8839,200
+mnist,200,kmeans,2,random labels,0,0.8098,200
+mnist,200,kmeans,2,random labels,1,0.8542,200
+mnist,200,kmeans,2,random labels,2,0.8156,200
+mnist,200,kmeans,2,random labels,3,0.8438,200
+mnist,200,kmeans,2,random labels,4,0.8325,200
+mnist,200,kmeans,2,one per cluster,0,0.9202,200
+mnist,200,kmeans,2,"one per cluster, 1-NN",0,0.8895,200
+mnist,200,kmeans,3,random labels,0,0.8229,200
+mnist,200,kmeans,3,random labels,1,0.8268,200
+mnist,200,kmeans,3,random labels,2,0.8226,200
+mnist,200,kmeans,3,random labels,3,0.877,200
+mnist,200,kmeans,3,random labels,4,0.8389,200
+mnist,200,kmeans,3,one per cluster,0,0.9153,200
+mnist,200,kmeans,3,"one per cluster, 1-NN",0,0.8881,200
+mnist,200,kmeans,4,random labels,0,0.8374,200
+mnist,200,kmeans,4,random labels,1,0.8349,200
+mnist,200,kmeans,4,random labels,2,0.8293,200
+mnist,200,kmeans,4,random labels,3,0.8441,200
+mnist,200,kmeans,4,random labels,4,0.8218,200
+mnist,200,kmeans,4,one per cluster,0,0.9151,200
+mnist,200,kmeans,4,"one per cluster, 1-NN",0,0.8913,200
+mnist,200,random,0,"one per cluster, 1-NN",0,0.7753,200
+mnist,200,random,0,"one per cluster, 1-NN",1,0.8142,200
+mnist,200,random,0,"one per cluster, 1-NN",2,0.8143,200
+mnist,200,random,0,"one per cluster, 1-NN",3,0.804,200
+mnist,200,random,0,"one per cluster, 1-NN",4,0.7944,200
+mnist,500,lift,0,random labels,0,0.8231,94
+mnist,500,lift,0,random labels,1,0.8401,94
+mnist,500,lift,0,random labels,2,0.8475,94
+mnist,500,lift,0,random labels,3,0.8506,94
+mnist,500,lift,0,random labels,4,0.8436,94
+mnist,500,lift,0,one per cluster,0,0.8454,94
+mnist,500,lift,0,"one per cluster, 1-NN",0,0.7907,94
+mnist,500,kmeans,0,random labels,0,0.8803,500
+mnist,500,kmeans,0,random labels,1,0.8876,500
+mnist,500,kmeans,0,random labels,2,0.9029,500
+mnist,500,kmeans,0,random labels,3,0.9185,500
+mnist,500,kmeans,0,random labels,4,0.8963,500
+mnist,500,kmeans,0,one per cluster,0,0.9391,500
+mnist,500,kmeans,0,"one per cluster, 1-NN",0,0.9146,500
+mnist,500,kmeans,1,random labels,0,0.8736,500
+mnist,500,kmeans,1,random labels,1,0.8843,500
+mnist,500,kmeans,1,random labels,2,0.8888,500
+mnist,500,kmeans,1,random labels,3,0.913,500
+mnist,500,kmeans,1,random labels,4,0.8969,500
+mnist,500,kmeans,1,one per cluster,0,0.9363,500
+mnist,500,kmeans,1,"one per cluster, 1-NN",0,0.9162,500
+mnist,500,kmeans,2,random labels,0,0.888,500
+mnist,500,kmeans,2,random labels,1,0.8844,500
+mnist,500,kmeans,2,random labels,2,0.9036,500
+mnist,500,kmeans,2,random labels,3,0.9106,500
+mnist,500,kmeans,2,random labels,4,0.8901,500
+mnist,500,kmeans,2,one per cluster,0,0.9409,500
+mnist,500,kmeans,2,"one per cluster, 1-NN",0,0.9181,500
+mnist,500,kmeans,3,random labels,0,0.8929,500
+mnist,500,kmeans,3,random labels,1,0.8921,500
+mnist,500,kmeans,3,random labels,2,0.8924,500
+mnist,500,kmeans,3,random labels,3,0.9095,500
+mnist,500,kmeans,3,random labels,4,0.9028,500
+mnist,500,kmeans,3,one per cluster,0,0.9419,500
+mnist,500,kmeans,3,"one per cluster, 1-NN",0,0.9097,500
+mnist,500,kmeans,4,random labels,0,0.8887,500
+mnist,500,kmeans,4,random labels,1,0.8879,500
+mnist,500,kmeans,4,random labels,2,0.8906,500
+mnist,500,kmeans,4,random labels,3,0.9038,500
+mnist,500,kmeans,4,random labels,4,0.8917,500
+mnist,500,kmeans,4,one per cluster,0,0.9396,500
+mnist,500,kmeans,4,"one per cluster, 1-NN",0,0.9157,500
+mnist,500,random,0,"one per cluster, 1-NN",0,0.877,500
+mnist,500,random,0,"one per cluster, 1-NN",1,0.8614,500
+mnist,500,random,0,"one per cluster, 1-NN",2,0.861,500
+mnist,500,random,0,"one per cluster, 1-NN",3,0.8697,500
+mnist,500,random,0,"one per cluster, 1-NN",4,0.8619,500
+mnist,1000,lift,0,random labels,0,0.8517,94
+mnist,1000,lift,0,random labels,1,0.8494,94
+mnist,1000,lift,0,random labels,2,0.8539,94
+mnist,1000,lift,0,random labels,3,0.8515,94
+mnist,1000,lift,0,random labels,4,0.8522,94
+mnist,1000,lift,0,one per cluster,0,0.8454,94
+mnist,1000,lift,0,"one per cluster, 1-NN",0,0.7907,94
+mnist,1000,kmeans,0,random labels,0,0.9235,1000
+mnist,1000,kmeans,0,random labels,1,0.9276,1000
+mnist,1000,kmeans,0,random labels,2,0.9141,1000
+mnist,1000,kmeans,0,random labels,3,0.9126,1000
+mnist,1000,kmeans,0,random labels,4,0.9147,1000
+mnist,1000,kmeans,0,one per cluster,0,0.9499,1000
+mnist,1000,kmeans,0,"one per cluster, 1-NN",0,0.9324,1000
+mnist,1000,kmeans,1,random labels,0,0.9262,1000
+mnist,1000,kmeans,1,random labels,1,0.9144,1000
+mnist,1000,kmeans,1,random labels,2,0.9077,1000
+mnist,1000,kmeans,1,random labels,3,0.9141,1000
+mnist,1000,kmeans,1,random labels,4,0.9184,1000
+mnist,1000,kmeans,1,one per cluster,0,0.9498,1000
+mnist,1000,kmeans,1,"one per cluster, 1-NN",0,0.935,1000
+mnist,1000,kmeans,2,random labels,0,0.9241,1000
+mnist,1000,kmeans,2,random labels,1,0.9227,1000
+mnist,1000,kmeans,2,random labels,2,0.9105,1000
+mnist,1000,kmeans,2,random labels,3,0.9197,1000
+mnist,1000,kmeans,2,random labels,4,0.9258,1000
+mnist,1000,kmeans,2,one per cluster,0,0.9524,1000
+mnist,1000,kmeans,2,"one per cluster, 1-NN",0,0.9307,1000
+mnist,1000,kmeans,3,random labels,0,0.9155,1000
+mnist,1000,kmeans,3,random labels,1,0.9192,1000
+mnist,1000,kmeans,3,random labels,2,0.906,1000
+mnist,1000,kmeans,3,random labels,3,0.9185,1000
+mnist,1000,kmeans,3,random labels,4,0.9217,1000
+mnist,1000,kmeans,3,one per cluster,0,0.9497,1000
+mnist,1000,kmeans,3,"one per cluster, 1-NN",0,0.9337,1000
+mnist,1000,kmeans,4,random labels,0,0.921,1000
+mnist,1000,kmeans,4,random labels,1,0.9081,1000
+mnist,1000,kmeans,4,random labels,2,0.9105,1000
+mnist,1000,kmeans,4,random labels,3,0.9143,1000
+mnist,1000,kmeans,4,random labels,4,0.9165,1000
+mnist,1000,kmeans,4,one per cluster,0,0.9509,1000
+mnist,1000,kmeans,4,"one per cluster, 1-NN",0,0.9373,1000
+mnist,1000,random,0,"one per cluster, 1-NN",0,0.9015,1000
+mnist,1000,random,0,"one per cluster, 1-NN",1,0.9033,1000
+mnist,1000,random,0,"one per cluster, 1-NN",2,0.9033,1000
+mnist,1000,random,0,"one per cluster, 1-NN",3,0.8959,1000
+mnist,1000,random,0,"one per cluster, 1-NN",4,0.898,1000
+fashion,10,lift,0,random labels,0,0.1508,10
+fashion,10,lift,0,random labels,1,0.1087,10
+fashion,10,lift,0,random labels,2,0.1134,10
+fashion,10,lift,0,random labels,3,0.1231,10
+fashion,10,lift,0,random labels,4,0.126,10
+fashion,10,lift,0,one per cluster,0,0.1653,10
+fashion,10,lift,0,"one per cluster, 1-NN",0,0.243,10
+fashion,10,kmeans,0,random labels,0,0.3399,10
+fashion,10,kmeans,0,random labels,1,0.3609,10
+fashion,10,kmeans,0,random labels,2,0.367,10
+fashion,10,kmeans,0,random labels,3,0.3468,10
+fashion,10,kmeans,0,random labels,4,0.4443,10
+fashion,10,kmeans,0,one per cluster,0,0.5173,10
+fashion,10,kmeans,0,"one per cluster, 1-NN",0,0.4494,10
+fashion,10,kmeans,1,random labels,0,0.3449,10
+fashion,10,kmeans,1,random labels,1,0.412,10
+fashion,10,kmeans,1,random labels,2,0.3692,10
+fashion,10,kmeans,1,random labels,3,0.338,10
+fashion,10,kmeans,1,random labels,4,0.448,10
+fashion,10,kmeans,1,one per cluster,0,0.5628,10
+fashion,10,kmeans,1,"one per cluster, 1-NN",0,0.5069,10
+fashion,10,kmeans,2,random labels,0,0.3097,10
+fashion,10,kmeans,2,random labels,1,0.4117,10
+fashion,10,kmeans,2,random labels,2,0.3391,10
+fashion,10,kmeans,2,random labels,3,0.3134,10
+fashion,10,kmeans,2,random labels,4,0.4367,10
+fashion,10,kmeans,2,one per cluster,0,0.5087,10
+fashion,10,kmeans,2,"one per cluster, 1-NN",0,0.4465,10
+fashion,10,kmeans,3,random labels,0,0.3302,10
+fashion,10,kmeans,3,random labels,1,0.3817,10
+fashion,10,kmeans,3,random labels,2,0.359,10
+fashion,10,kmeans,3,random labels,3,0.3188,10
+fashion,10,kmeans,3,random labels,4,0.366,10
+fashion,10,kmeans,3,one per cluster,0,0.4771,10
+fashion,10,kmeans,3,"one per cluster, 1-NN",0,0.4356,10
+fashion,10,kmeans,4,random labels,0,0.336,10
+fashion,10,kmeans,4,random labels,1,0.4163,10
+fashion,10,kmeans,4,random labels,2,0.3585,10
+fashion,10,kmeans,4,random labels,3,0.3192,10
+fashion,10,kmeans,4,random labels,4,0.4002,10
+fashion,10,kmeans,4,one per cluster,0,0.5414,10
+fashion,10,kmeans,4,"one per cluster, 1-NN",0,0.4744,10
+fashion,10,random,0,"one per cluster, 1-NN",0,0.3365,10
+fashion,10,random,0,"one per cluster, 1-NN",1,0.4264,10
+fashion,10,random,0,"one per cluster, 1-NN",2,0.4339,10
+fashion,10,random,0,"one per cluster, 1-NN",3,0.3632,10
+fashion,10,random,0,"one per cluster, 1-NN",4,0.2211,10
+fashion,20,lift,0,random labels,0,0.2235,20
+fashion,20,lift,0,random labels,1,0.1111,20
+fashion,20,lift,0,random labels,2,0.0856,20
+fashion,20,lift,0,random labels,3,0.0935,20
+fashion,20,lift,0,random labels,4,0.1609,20
+fashion,20,lift,0,one per cluster,0,0.2069,20
+fashion,20,lift,0,"one per cluster, 1-NN",0,0.3016,20
+fashion,20,kmeans,0,random labels,0,0.5134,20
+fashion,20,kmeans,0,random labels,1,0.3981,20
+fashion,20,kmeans,0,random labels,2,0.3254,20
+fashion,20,kmeans,0,random labels,3,0.3956,20
+fashion,20,kmeans,0,random labels,4,0.4179,20
+fashion,20,kmeans,0,one per cluster,0,0.6312,20
+fashion,20,kmeans,0,"one per cluster, 1-NN",0,0.6098,20
+fashion,20,kmeans,1,random labels,0,0.5773,20
+fashion,20,kmeans,1,random labels,1,0.4313,20
+fashion,20,kmeans,1,random labels,2,0.342,20
+fashion,20,kmeans,1,random labels,3,0.4278,20
+fashion,20,kmeans,1,random labels,4,0.4518,20
+fashion,20,kmeans,1,one per cluster,0,0.6481,20
+fashion,20,kmeans,1,"one per cluster, 1-NN",0,0.5825,20
+fashion,20,kmeans,2,random labels,0,0.5407,20
+fashion,20,kmeans,2,random labels,1,0.3987,20
+fashion,20,kmeans,2,random labels,2,0.3252,20
+fashion,20,kmeans,2,random labels,3,0.3956,20
+fashion,20,kmeans,2,random labels,4,0.4182,20
+fashion,20,kmeans,2,one per cluster,0,0.6309,20
+fashion,20,kmeans,2,"one per cluster, 1-NN",0,0.6098,20
+fashion,20,kmeans,3,random labels,0,0.5293,20
+fashion,20,kmeans,3,random labels,1,0.4105,20
+fashion,20,kmeans,3,random labels,2,0.3189,20
+fashion,20,kmeans,3,random labels,3,0.3435,20
+fashion,20,kmeans,3,random labels,4,0.4009,20
+fashion,20,kmeans,3,one per cluster,0,0.6228,20
+fashion,20,kmeans,3,"one per cluster, 1-NN",0,0.6001,20
+fashion,20,kmeans,4,random labels,0,0.5194,20
+fashion,20,kmeans,4,random labels,1,0.4195,20
+fashion,20,kmeans,4,random labels,2,0.3317,20
+fashion,20,kmeans,4,random labels,3,0.3754,20
+fashion,20,kmeans,4,random labels,4,0.4416,20
+fashion,20,kmeans,4,one per cluster,0,0.5807,20
+fashion,20,kmeans,4,"one per cluster, 1-NN",0,0.5435,20
+fashion,20,random,0,"one per cluster, 1-NN",0,0.4628,20
+fashion,20,random,0,"one per cluster, 1-NN",1,0.4361,20
+fashion,20,random,0,"one per cluster, 1-NN",2,0.5478,20
+fashion,20,random,0,"one per cluster, 1-NN",3,0.4562,20
+fashion,20,random,0,"one per cluster, 1-NN",4,0.5275,20
+fashion,50,lift,0,random labels,0,0.2359,50
+fashion,50,lift,0,random labels,1,0.2455,50
+fashion,50,lift,0,random labels,2,0.2313,50
+fashion,50,lift,0,random labels,3,0.2215,50
+fashion,50,lift,0,random labels,4,0.2319,50
+fashion,50,lift,0,one per cluster,0,0.2628,50
+fashion,50,lift,0,"one per cluster, 1-NN",0,0.4282,50
+fashion,50,kmeans,0,random labels,0,0.6067,50
+fashion,50,kmeans,0,random labels,1,0.5106,50
+fashion,50,kmeans,0,random labels,2,0.5401,50
+fashion,50,kmeans,0,random labels,3,0.5779,50
+fashion,50,kmeans,0,random labels,4,0.6072,50
+fashion,50,kmeans,0,one per cluster,0,0.6513,50
+fashion,50,kmeans,0,"one per cluster, 1-NN",0,0.6291,50
+fashion,50,kmeans,1,random labels,0,0.6048,50
+fashion,50,kmeans,1,random labels,1,0.5341,50
+fashion,50,kmeans,1,random labels,2,0.5266,50
+fashion,50,kmeans,1,random labels,3,0.5816,50
+fashion,50,kmeans,1,random labels,4,0.5969,50
+fashion,50,kmeans,1,one per cluster,0,0.6254,50
+fashion,50,kmeans,1,"one per cluster, 1-NN",0,0.6264,50
+fashion,50,kmeans,2,random labels,0,0.6103,50
+fashion,50,kmeans,2,random labels,1,0.5277,50
+fashion,50,kmeans,2,random labels,2,0.5357,50
+fashion,50,kmeans,2,random labels,3,0.5808,50
+fashion,50,kmeans,2,random labels,4,0.6037,50
+fashion,50,kmeans,2,one per cluster,0,0.6054,50
+fashion,50,kmeans,2,"one per cluster, 1-NN",0,0.6137,50
+fashion,50,kmeans,3,random labels,0,0.6284,50
+fashion,50,kmeans,3,random labels,1,0.5247,50
+fashion,50,kmeans,3,random labels,2,0.5283,50
+fashion,50,kmeans,3,random labels,3,0.5879,50
+fashion,50,kmeans,3,random labels,4,0.5949,50
+fashion,50,kmeans,3,one per cluster,0,0.638,50
+fashion,50,kmeans,3,"one per cluster, 1-NN",0,0.6206,50
+fashion,50,kmeans,4,random labels,0,0.5949,50
+fashion,50,kmeans,4,random labels,1,0.5338,50
+fashion,50,kmeans,4,random labels,2,0.4984,50
+fashion,50,kmeans,4,random labels,3,0.5757,50
+fashion,50,kmeans,4,random labels,4,0.5955,50
+fashion,50,kmeans,4,one per cluster,0,0.6394,50
+fashion,50,kmeans,4,"one per cluster, 1-NN",0,0.6263,50
+fashion,50,random,0,"one per cluster, 1-NN",0,0.5391,50
+fashion,50,random,0,"one per cluster, 1-NN",1,0.6007,50
+fashion,50,random,0,"one per cluster, 1-NN",2,0.5733,50
+fashion,50,random,0,"one per cluster, 1-NN",3,0.5756,50
+fashion,50,random,0,"one per cluster, 1-NN",4,0.5929,50
+fashion,100,lift,0,random labels,0,0.4681,100
+fashion,100,lift,0,random labels,1,0.5411,100
+fashion,100,lift,0,random labels,2,0.5531,100
+fashion,100,lift,0,random labels,3,0.5294,100
+fashion,100,lift,0,random labels,4,0.5058,100
+fashion,100,lift,0,one per cluster,0,0.5886,100
+fashion,100,lift,0,"one per cluster, 1-NN",0,0.6923,100
+fashion,100,kmeans,0,random labels,0,0.524,100
+fashion,100,kmeans,0,random labels,1,0.5588,100
+fashion,100,kmeans,0,random labels,2,0.6366,100
+fashion,100,kmeans,0,random labels,3,0.6191,100
+fashion,100,kmeans,0,random labels,4,0.6224,100
+fashion,100,kmeans,0,one per cluster,0,0.6861,100
+fashion,100,kmeans,0,"one per cluster, 1-NN",0,0.6794,100
+fashion,100,kmeans,1,random labels,0,0.5424,100
+fashion,100,kmeans,1,random labels,1,0.5633,100
+fashion,100,kmeans,1,random labels,2,0.6467,100
+fashion,100,kmeans,1,random labels,3,0.6093,100
+fashion,100,kmeans,1,random labels,4,0.6388,100
+fashion,100,kmeans,1,one per cluster,0,0.6975,100
+fashion,100,kmeans,1,"one per cluster, 1-NN",0,0.6977,100
+fashion,100,kmeans,2,random labels,0,0.5285,100
+fashion,100,kmeans,2,random labels,1,0.5805,100
+fashion,100,kmeans,2,random labels,2,0.65,100
+fashion,100,kmeans,2,random labels,3,0.6191,100
+fashion,100,kmeans,2,random labels,4,0.6163,100
+fashion,100,kmeans,2,one per cluster,0,0.6899,100
+fashion,100,kmeans,2,"one per cluster, 1-NN",0,0.6866,100
+fashion,100,kmeans,3,random labels,0,0.5322,100
+fashion,100,kmeans,3,random labels,1,0.5872,100
+fashion,100,kmeans,3,random labels,2,0.6445,100
+fashion,100,kmeans,3,random labels,3,0.6097,100
+fashion,100,kmeans,3,random labels,4,0.6198,100
+fashion,100,kmeans,3,one per cluster,0,0.6975,100
+fashion,100,kmeans,3,"one per cluster, 1-NN",0,0.7006,100
+fashion,100,kmeans,4,random labels,0,0.5504,100
+fashion,100,kmeans,4,random labels,1,0.582,100
+fashion,100,kmeans,4,random labels,2,0.6383,100
+fashion,100,kmeans,4,random labels,3,0.61,100
+fashion,100,kmeans,4,random labels,4,0.6106,100
+fashion,100,kmeans,4,one per cluster,0,0.6753,100
+fashion,100,kmeans,4,"one per cluster, 1-NN",0,0.6819,100
+fashion,100,random,0,"one per cluster, 1-NN",0,0.654,100
+fashion,100,random,0,"one per cluster, 1-NN",1,0.6416,100
+fashion,100,random,0,"one per cluster, 1-NN",2,0.6481,100
+fashion,100,random,0,"one per cluster, 1-NN",3,0.6729,100
+fashion,100,random,0,"one per cluster, 1-NN",4,0.6552,100
+fashion,200,lift,0,random labels,0,0.6271,147
+fashion,200,lift,0,random labels,1,0.6771,147
+fashion,200,lift,0,random labels,2,0.6758,147
+fashion,200,lift,0,random labels,3,0.6195,147
+fashion,200,lift,0,random labels,4,0.6765,147
+fashion,200,lift,0,one per cluster,0,0.6996,147
+fashion,200,lift,0,"one per cluster, 1-NN",0,0.7035,147
+fashion,200,kmeans,0,random labels,0,0.693,200
+fashion,200,kmeans,0,random labels,1,0.6632,200
+fashion,200,kmeans,0,random labels,2,0.692,200
+fashion,200,kmeans,0,random labels,3,0.6519,200
+fashion,200,kmeans,0,random labels,4,0.6571,200
+fashion,200,kmeans,0,one per cluster,0,0.7477,200
+fashion,200,kmeans,0,"one per cluster, 1-NN",0,0.741,200
+fashion,200,kmeans,1,random labels,0,0.7032,200
+fashion,200,kmeans,1,random labels,1,0.6726,200
+fashion,200,kmeans,1,random labels,2,0.701,200
+fashion,200,kmeans,1,random labels,3,0.6499,200
+fashion,200,kmeans,1,random labels,4,0.6753,200
+fashion,200,kmeans,1,one per cluster,0,0.7276,200
+fashion,200,kmeans,1,"one per cluster, 1-NN",0,0.725,200
+fashion,200,kmeans,2,random labels,0,0.6845,200
+fashion,200,kmeans,2,random labels,1,0.6792,200
+fashion,200,kmeans,2,random labels,2,0.6897,200
+fashion,200,kmeans,2,random labels,3,0.6433,200
+fashion,200,kmeans,2,random labels,4,0.6788,200
+fashion,200,kmeans,2,one per cluster,0,0.7403,200
+fashion,200,kmeans,2,"one per cluster, 1-NN",0,0.7227,200
+fashion,200,kmeans,3,random labels,0,0.6807,200
+fashion,200,kmeans,3,random labels,1,0.672,200
+fashion,200,kmeans,3,random labels,2,0.692,200
+fashion,200,kmeans,3,random labels,3,0.6615,200
+fashion,200,kmeans,3,random labels,4,0.663,200
+fashion,200,kmeans,3,one per cluster,0,0.7367,200
+fashion,200,kmeans,3,"one per cluster, 1-NN",0,0.7343,200
+fashion,200,kmeans,4,random labels,0,0.6926,200
+fashion,200,kmeans,4,random labels,1,0.6718,200
+fashion,200,kmeans,4,random labels,2,0.6746,200
+fashion,200,kmeans,4,random labels,3,0.6413,200
+fashion,200,kmeans,4,random labels,4,0.6761,200
+fashion,200,kmeans,4,one per cluster,0,0.7346,200
+fashion,200,kmeans,4,"one per cluster, 1-NN",0,0.7285,200
+fashion,200,random,0,"one per cluster, 1-NN",0,0.6923,200
+fashion,200,random,0,"one per cluster, 1-NN",1,0.6753,200
+fashion,200,random,0,"one per cluster, 1-NN",2,0.702,200
+fashion,200,random,0,"one per cluster, 1-NN",3,0.7069,200
+fashion,200,random,0,"one per cluster, 1-NN",4,0.7003,200
+fashion,500,lift,0,random labels,0,0.709,147
+fashion,500,lift,0,random labels,1,0.677,147
+fashion,500,lift,0,random labels,2,0.698,147
+fashion,500,lift,0,random labels,3,0.6855,147
+fashion,500,lift,0,random labels,4,0.715,147
+fashion,500,lift,0,one per cluster,0,0.6996,147
+fashion,500,lift,0,"one per cluster, 1-NN",0,0.7035,147
+fashion,500,kmeans,0,random labels,0,0.7086,500
+fashion,500,kmeans,0,random labels,1,0.7026,500
+fashion,500,kmeans,0,random labels,2,0.706,500
+fashion,500,kmeans,0,random labels,3,0.7178,500
+fashion,500,kmeans,0,random labels,4,0.7302,500
+fashion,500,kmeans,0,one per cluster,0,0.7635,500
+fashion,500,kmeans,0,"one per cluster, 1-NN",0,0.7644,500
+fashion,500,kmeans,1,random labels,0,0.7128,500
+fashion,500,kmeans,1,random labels,1,0.7071,500
+fashion,500,kmeans,1,random labels,2,0.7178,500
+fashion,500,kmeans,1,random labels,3,0.7146,500
+fashion,500,kmeans,1,random labels,4,0.7055,500
+fashion,500,kmeans,1,one per cluster,0,0.7611,500
+fashion,500,kmeans,1,"one per cluster, 1-NN",0,0.7634,500
+fashion,500,kmeans,2,random labels,0,0.7202,500
+fashion,500,kmeans,2,random labels,1,0.7185,500
+fashion,500,kmeans,2,random labels,2,0.7072,500
+fashion,500,kmeans,2,random labels,3,0.7114,500
+fashion,500,kmeans,2,random labels,4,0.723,500
+fashion,500,kmeans,2,one per cluster,0,0.763,500
+fashion,500,kmeans,2,"one per cluster, 1-NN",0,0.7635,500
+fashion,500,kmeans,3,random labels,0,0.7141,500
+fashion,500,kmeans,3,random labels,1,0.7205,500
+fashion,500,kmeans,3,random labels,2,0.7243,500
+fashion,500,kmeans,3,random labels,3,0.7106,500
+fashion,500,kmeans,3,random labels,4,0.7126,500
+fashion,500,kmeans,3,one per cluster,0,0.7722,500
+fashion,500,kmeans,3,"one per cluster, 1-NN",0,0.7719,500
+fashion,500,kmeans,4,random labels,0,0.7147,500
+fashion,500,kmeans,4,random labels,1,0.7072,500
+fashion,500,kmeans,4,random labels,2,0.7214,500
+fashion,500,kmeans,4,random labels,3,0.7151,500
+fashion,500,kmeans,4,random labels,4,0.7089,500
+fashion,500,kmeans,4,one per cluster,0,0.7692,500
+fashion,500,kmeans,4,"one per cluster, 1-NN",0,0.7639,500
+fashion,500,random,0,"one per cluster, 1-NN",0,0.7416,500
+fashion,500,random,0,"one per cluster, 1-NN",1,0.7143,500
+fashion,500,random,0,"one per cluster, 1-NN",2,0.7344,500
+fashion,500,random,0,"one per cluster, 1-NN",3,0.7103,500
+fashion,500,random,0,"one per cluster, 1-NN",4,0.714,500
+fashion,1000,lift,0,random labels,0,0.7186,147
+fashion,1000,lift,0,random labels,1,0.7098,147
+fashion,1000,lift,0,random labels,2,0.7093,147
+fashion,1000,lift,0,random labels,3,0.7126,147
+fashion,1000,lift,0,random labels,4,0.7055,147
+fashion,1000,lift,0,one per cluster,0,0.6996,147
+fashion,1000,lift,0,"one per cluster, 1-NN",0,0.7035,147
+fashion,1000,kmeans,0,random labels,0,0.7353,1000
+fashion,1000,kmeans,0,random labels,1,0.7395,1000
+fashion,1000,kmeans,0,random labels,2,0.737,1000
+fashion,1000,kmeans,0,random labels,3,0.7223,1000
+fashion,1000,kmeans,0,random labels,4,0.7298,1000
+fashion,1000,kmeans,0,one per cluster,0,0.772,1000
+fashion,1000,kmeans,0,"one per cluster, 1-NN",0,0.7762,1000
+fashion,1000,kmeans,1,random labels,0,0.7371,1000
+fashion,1000,kmeans,1,random labels,1,0.7417,1000
+fashion,1000,kmeans,1,random labels,2,0.7363,1000
+fashion,1000,kmeans,1,random labels,3,0.7157,1000
+fashion,1000,kmeans,1,random labels,4,0.7304,1000
+fashion,1000,kmeans,1,one per cluster,0,0.7737,1000
+fashion,1000,kmeans,1,"one per cluster, 1-NN",0,0.7763,1000
+fashion,1000,kmeans,2,random labels,0,0.7391,1000
+fashion,1000,kmeans,2,random labels,1,0.7299,1000
+fashion,1000,kmeans,2,random labels,2,0.7351,1000
+fashion,1000,kmeans,2,random labels,3,0.7296,1000
+fashion,1000,kmeans,2,random labels,4,0.7301,1000
+fashion,1000,kmeans,2,one per cluster,0,0.7793,1000
+fashion,1000,kmeans,2,"one per cluster, 1-NN",0,0.7864,1000
+fashion,1000,kmeans,3,random labels,0,0.7286,1000
+fashion,1000,kmeans,3,random labels,1,0.7399,1000
+fashion,1000,kmeans,3,random labels,2,0.7359,1000
+fashion,1000,kmeans,3,random labels,3,0.7227,1000
+fashion,1000,kmeans,3,random labels,4,0.7259,1000
+fashion,1000,kmeans,3,one per cluster,0,0.7803,1000
+fashion,1000,kmeans,3,"one per cluster, 1-NN",0,0.778,1000
+fashion,1000,kmeans,4,random labels,0,0.7356,1000
+fashion,1000,kmeans,4,random labels,1,0.733,1000
+fashion,1000,kmeans,4,random labels,2,0.7388,1000
+fashion,1000,kmeans,4,random labels,3,0.7248,1000
+fashion,1000,kmeans,4,random labels,4,0.7359,1000
+fashion,1000,kmeans,4,one per cluster,0,0.7798,1000
+fashion,1000,kmeans,4,"one per cluster, 1-NN",0,0.7775,1000
+fashion,1000,random,0,"one per cluster, 1-NN",0,0.7471,1000
+fashion,1000,random,0,"one per cluster, 1-NN",1,0.7414,1000
+fashion,1000,random,0,"one per cluster, 1-NN",2,0.749,1000
+fashion,1000,random,0,"one per cluster, 1-NN",3,0.7447,1000
+fashion,1000,random,0,"one per cluster, 1-NN",4,0.7588,1000
+news,10,lift,0,random labels,0,0.04509283819628647,10
+news,10,lift,0,random labels,1,0.06525198938992043,10
+news,10,lift,0,random labels,2,0.05411140583554377,10
+news,10,lift,0,random labels,3,0.048541114058355435,10
+news,10,lift,0,random labels,4,0.04774535809018567,10
+news,10,lift,0,one per cluster,0,0.07029177718832891,10
+news,10,lift,0,"one per cluster, 1-NN",0,0.070026525198939,10
+news,10,kmeans,0,random labels,0,0.13209549071618037,10
+news,10,kmeans,0,random labels,1,0.12413793103448276,10
+news,10,kmeans,0,random labels,2,0.12148541114058356,10
+news,10,kmeans,0,random labels,3,0.1,10
+news,10,kmeans,0,random labels,4,0.08381962864721486,10
+news,10,kmeans,0,one per cluster,0,0.20503978779840848,10
+news,10,kmeans,0,"one per cluster, 1-NN",0,0.11538461538461539,10
+news,10,kmeans,1,random labels,0,0.1323607427055703,10
+news,10,kmeans,1,random labels,1,0.09787798408488063,10
+news,10,kmeans,1,random labels,2,0.17082228116710876,10
+news,10,kmeans,1,random labels,3,0.08037135278514589,10
+news,10,kmeans,1,random labels,4,0.1013262599469496,10
+news,10,kmeans,1,one per cluster,0,0.2153846153846154,10
+news,10,kmeans,1,"one per cluster, 1-NN",0,0.09655172413793103,10
+news,10,kmeans,2,random labels,0,0.0973474801061008,10
+news,10,kmeans,2,random labels,1,0.1456233421750663,10
+news,10,kmeans,2,random labels,2,0.08594164456233422,10
+news,10,kmeans,2,random labels,3,0.059416445623342175,10
+news,10,kmeans,2,random labels,4,0.05278514588859416,10
+news,10,kmeans,2,one per cluster,0,0.23687002652519895,10
+news,10,kmeans,2,"one per cluster, 1-NN",0,0.12095490716180371,10
+news,10,kmeans,3,random labels,0,0.10530503978779841,10
+news,10,kmeans,3,random labels,1,0.14748010610079576,10
+news,10,kmeans,3,random labels,2,0.1387267904509284,10
+news,10,kmeans,3,random labels,3,0.07931034482758621,10
+news,10,kmeans,3,random labels,4,0.07559681697612732,10
+news,10,kmeans,3,one per cluster,0,0.21140583554376657,10
+news,10,kmeans,3,"one per cluster, 1-NN",0,0.10424403183023873,10
+news,10,kmeans,4,random labels,0,0.12705570291777188,10
+news,10,kmeans,4,random labels,1,0.13156498673740052,10
+news,10,kmeans,4,random labels,2,0.09681697612732096,10
+news,10,kmeans,4,random labels,3,0.08381962864721486,10
+news,10,kmeans,4,random labels,4,0.07984084880636605,10
+news,10,kmeans,4,one per cluster,0,0.2416445623342175,10
+news,10,kmeans,4,"one per cluster, 1-NN",0,0.10026525198938992,10
+news,10,random,0,"one per cluster, 1-NN",0,0.0636604774535809,10
+news,10,random,0,"one per cluster, 1-NN",1,0.19496021220159152,10
+news,10,random,0,"one per cluster, 1-NN",2,0.21114058355437665,10
+news,10,random,0,"one per cluster, 1-NN",3,0.1506631299734748,10
+news,10,random,0,"one per cluster, 1-NN",4,0.1793103448275862,10
+news,20,lift,0,random labels,0,0.055437665782493366,20
+news,20,lift,0,random labels,1,0.07055702917771883,20
+news,20,lift,0,random labels,2,0.05968169761273209,20
+news,20,lift,0,random labels,3,0.0726790450928382,20
+news,20,lift,0,random labels,4,0.047480106100795755,20
+news,20,lift,0,one per cluster,0,0.07506631299734748,20
+news,20,lift,0,"one per cluster, 1-NN",0,0.07586206896551724,20
+news,20,kmeans,0,random labels,0,0.21246684350132625,20
+news,20,kmeans,0,random labels,1,0.20079575596816976,20
+news,20,kmeans,0,random labels,2,0.17824933687002653,20
+news,20,kmeans,0,random labels,3,0.2628647214854111,20
+news,20,kmeans,0,random labels,4,0.11803713527851459,20
+news,20,kmeans,0,one per cluster,0,0.3127320954907162,20
+news,20,kmeans,0,"one per cluster, 1-NN",0,0.21273209549071617,20
+news,20,kmeans,1,random labels,0,0.2493368700265252,20
+news,20,kmeans,1,random labels,1,0.21273209549071617,20
+news,20,kmeans,1,random labels,2,0.170026525198939,20
+news,20,kmeans,1,random labels,3,0.21591511936339522,20
+news,20,kmeans,1,random labels,4,0.14774535809018569,20
+news,20,kmeans,1,one per cluster,0,0.3358090185676393,20
+news,20,kmeans,1,"one per cluster, 1-NN",0,0.20583554376657826,20
+news,20,kmeans,2,random labels,0,0.18992042440318302,20
+news,20,kmeans,2,random labels,1,0.206631299734748,20
+news,20,kmeans,2,random labels,2,0.15676392572944298,20
+news,20,kmeans,2,random labels,3,0.2647214854111406,20
+news,20,kmeans,2,random labels,4,0.11671087533156499,20
+news,20,kmeans,2,one per cluster,0,0.29549071618037137,20
+news,20,kmeans,2,"one per cluster, 1-NN",0,0.19045092838196287,20
+news,20,kmeans,3,random labels,0,0.19867374005305038,20
+news,20,kmeans,3,random labels,1,0.22015915119363394,20
+news,20,kmeans,3,random labels,2,0.1779840848806366,20
+news,20,kmeans,3,random labels,3,0.2649867374005305,20
+news,20,kmeans,3,random labels,4,0.1246684350132626,20
+news,20,kmeans,3,one per cluster,0,0.2880636604774536,20
+news,20,kmeans,3,"one per cluster, 1-NN",0,0.20106100795755968,20
+news,20,kmeans,4,random labels,0,0.18859416445623342,20
+news,20,kmeans,4,random labels,1,0.20557029177718833,20
+news,20,kmeans,4,random labels,2,0.16286472148541115,20
+news,20,kmeans,4,random labels,3,0.2350132625994695,20
+news,20,kmeans,4,random labels,4,0.14164456233421752,20
+news,20,kmeans,4,one per cluster,0,0.3405835543766578,20
+news,20,kmeans,4,"one per cluster, 1-NN",0,0.1559681697612732,20
+news,20,random,0,"one per cluster, 1-NN",0,0.12679045092838195,20
+news,20,random,0,"one per cluster, 1-NN",1,0.21273209549071617,20
+news,20,random,0,"one per cluster, 1-NN",2,0.24005305039787797,20
+news,20,random,0,"one per cluster, 1-NN",3,0.22917771883289126,20
+news,20,random,0,"one per cluster, 1-NN",4,0.22387267904509284,20
+news,50,lift,0,random labels,0,0.1647214854111406,50
+news,50,lift,0,random labels,1,0.20318302387267906,50
+news,50,lift,0,random labels,2,0.24297082228116712,50
+news,50,lift,0,random labels,3,0.2427055702917772,50
+news,50,lift,0,random labels,4,0.24190981432360742,50
+news,50,lift,0,one per cluster,0,0.31246684350132625,50
+news,50,lift,0,"one per cluster, 1-NN",0,0.26657824933687,50
+news,50,kmeans,0,random labels,0,0.2493368700265252,50
+news,50,kmeans,0,random labels,1,0.270026525198939,50
+news,50,kmeans,0,random labels,2,0.2416445623342175,50
+news,50,kmeans,0,random labels,3,0.20477453580901855,50
+news,50,kmeans,0,random labels,4,0.27082228116710877,50
+news,50,kmeans,0,one per cluster,0,0.3962864721485411,50
+news,50,kmeans,0,"one per cluster, 1-NN",0,0.31087533156498676,50
+news,50,kmeans,1,random labels,0,0.24190981432360742,50
+news,50,kmeans,1,random labels,1,0.27718832891246686,50
+news,50,kmeans,1,random labels,2,0.26419098143236075,50
+news,50,kmeans,1,random labels,3,0.23474801061007958,50
+news,50,kmeans,1,random labels,4,0.2716180371352785,50
+news,50,kmeans,1,one per cluster,0,0.3904509283819629,50
+news,50,kmeans,1,"one per cluster, 1-NN",0,0.30848806366047743,50
+news,50,kmeans,2,random labels,0,0.23687002652519895,50
+news,50,kmeans,2,random labels,1,0.3122015915119363,50
+news,50,kmeans,2,random labels,2,0.2363395225464191,50
+news,50,kmeans,2,random labels,3,0.2336870026525199,50
+news,50,kmeans,2,random labels,4,0.2779840848806366,50
+news,50,kmeans,2,one per cluster,0,0.3946949602122016,50
+news,50,kmeans,2,"one per cluster, 1-NN",0,0.3,50
+news,50,kmeans,3,random labels,0,0.23580901856763925,50
+news,50,kmeans,3,random labels,1,0.3140583554376658,50
+news,50,kmeans,3,random labels,2,0.24217506631299734,50
+news,50,kmeans,3,random labels,3,0.21989389920424404,50
+news,50,kmeans,3,random labels,4,0.2740053050397878,50
+news,50,kmeans,3,one per cluster,0,0.3840848806366048,50
+news,50,kmeans,3,"one per cluster, 1-NN",0,0.30159151193633954,50
+news,50,kmeans,4,random labels,0,0.24880636604774536,50
+news,50,kmeans,4,random labels,1,0.2692307692307692,50
+news,50,kmeans,4,random labels,2,0.2490716180371353,50
+news,50,kmeans,4,random labels,3,0.2262599469496021,50
+news,50,kmeans,4,random labels,4,0.28222811671087533,50
+news,50,kmeans,4,one per cluster,0,0.3840848806366048,50
+news,50,kmeans,4,"one per cluster, 1-NN",0,0.2875331564986737,50
+news,50,random,0,"one per cluster, 1-NN",0,0.18037135278514588,50
+news,50,random,0,"one per cluster, 1-NN",1,0.15623342175066313,50
+news,50,random,0,"one per cluster, 1-NN",2,0.14774535809018569,50
+news,50,random,0,"one per cluster, 1-NN",3,0.18806366047745357,50
+news,50,random,0,"one per cluster, 1-NN",4,0.14376657824933686,50
+news,100,lift,0,random labels,0,0.25251989389920426,52
+news,100,lift,0,random labels,1,0.25411140583554376,52
+news,100,lift,0,random labels,2,0.2625994694960212,52
+news,100,lift,0,random labels,3,0.2864721485411141,52
+news,100,lift,0,random labels,4,0.2591511936339523,52
+news,100,lift,0,one per cluster,0,0.3421750663129973,52
+news,100,lift,0,"one per cluster, 1-NN",0,0.2880636604774536,52
+news,100,kmeans,0,random labels,0,0.2591511936339523,100
+news,100,kmeans,0,random labels,1,0.3063660477453581,100
+news,100,kmeans,0,random labels,2,0.276657824933687,100
+news,100,kmeans,0,random labels,3,0.2453580901856764,100
+news,100,kmeans,0,random labels,4,0.27055702917771884,100
+news,100,kmeans,0,one per cluster,0,0.40742705570291776,100
+news,100,kmeans,0,"one per cluster, 1-NN",0,0.36525198938992043,100
+news,100,kmeans,1,random labels,0,0.23952254641909815,100
+news,100,kmeans,1,random labels,1,0.29310344827586204,100
+news,100,kmeans,1,random labels,2,0.30716180371352786,100
+news,100,kmeans,1,random labels,3,0.2490716180371353,100
+news,100,kmeans,1,random labels,4,0.2636604774535809,100
+news,100,kmeans,1,one per cluster,0,0.4050397877984085,100
+news,100,kmeans,1,"one per cluster, 1-NN",0,0.35649867374005306,100
+news,100,kmeans,2,random labels,0,0.24190981432360742,100
+news,100,kmeans,2,random labels,1,0.2986737400530504,100
+news,100,kmeans,2,random labels,2,0.29681697612732094,100
+news,100,kmeans,2,random labels,3,0.229973474801061,100
+news,100,kmeans,2,random labels,4,0.2607427055702918,100
+news,100,kmeans,2,one per cluster,0,0.38806366047745355,100
+news,100,kmeans,2,"one per cluster, 1-NN",0,0.3477453580901857,100
+news,100,kmeans,3,random labels,0,0.2286472148541114,100
+news,100,kmeans,3,random labels,1,0.31724137931034485,100
+news,100,kmeans,3,random labels,2,0.2376657824933687,100
+news,100,kmeans,3,random labels,3,0.2702917771883289,100
+news,100,kmeans,3,random labels,4,0.27984084880636606,100
+news,100,kmeans,3,one per cluster,0,0.3970822281167109,100
+news,100,kmeans,3,"one per cluster, 1-NN",0,0.34456233421750665,100
+news,100,kmeans,4,random labels,0,0.24323607427055702,100
+news,100,kmeans,4,random labels,1,0.3013262599469496,100
+news,100,kmeans,4,random labels,2,0.25490716180371353,100
+news,100,kmeans,4,random labels,3,0.2673740053050398,100
+news,100,kmeans,4,random labels,4,0.2623342175066313,100
+news,100,kmeans,4,one per cluster,0,0.3986737400530504,100
+news,100,kmeans,4,"one per cluster, 1-NN",0,0.34986737400530504,100
+news,100,random,0,"one per cluster, 1-NN",0,0.23183023872679046,100
+news,100,random,0,"one per cluster, 1-NN",1,0.21140583554376657,100
+news,100,random,0,"one per cluster, 1-NN",2,0.21273209549071617,100
+news,100,random,0,"one per cluster, 1-NN",3,0.2612732095490716,100
+news,100,random,0,"one per cluster, 1-NN",4,0.26657824933687,100
+news,200,lift,0,random labels,0,0.31909814323607427,52
+news,200,lift,0,random labels,1,0.31618037135278515,52
+news,200,lift,0,random labels,2,0.3323607427055703,52
+news,200,lift,0,random labels,3,0.33713527851458885,52
+news,200,lift,0,random labels,4,0.31326259946949603,52
+news,200,lift,0,one per cluster,0,0.3421750663129973,52
+news,200,lift,0,"one per cluster, 1-NN",0,0.2880636604774536,52
+news,200,kmeans,0,random labels,0,0.3175066312997347,200
+news,200,kmeans,0,random labels,1,0.3140583554376658,200
+news,200,kmeans,0,random labels,2,0.3145888594164456,200
+news,200,kmeans,0,random labels,3,0.31724137931034485,200
+news,200,kmeans,0,random labels,4,0.3122015915119363,200
+news,200,kmeans,0,one per cluster,0,0.39442970822281165,200
+news,200,kmeans,0,"one per cluster, 1-NN",0,0.3920424403183024,200
+news,200,kmeans,1,random labels,0,0.3156498673740053,200
+news,200,kmeans,1,random labels,1,0.30424403183023874,200
+news,200,kmeans,1,random labels,2,0.2920424403183024,200
+news,200,kmeans,1,random labels,3,0.3302387267904509,200
+news,200,kmeans,1,random labels,4,0.3196286472148541,200
+news,200,kmeans,1,one per cluster,0,0.4180371352785146,200
+news,200,kmeans,1,"one per cluster, 1-NN",0,0.3925729442970822,200
+news,200,kmeans,2,random labels,0,0.3212201591511936,200
+news,200,kmeans,2,random labels,1,0.30053050397877984,200
+news,200,kmeans,2,random labels,2,0.2885941644562334,200
+news,200,kmeans,2,random labels,3,0.3074270557029178,200
+news,200,kmeans,2,random labels,4,0.31140583554376655,200
+news,200,kmeans,2,one per cluster,0,0.41458885941644563,200
+news,200,kmeans,2,"one per cluster, 1-NN",0,0.39549071618037135,200
+news,200,kmeans,3,random labels,0,0.3209549071618037,200
+news,200,kmeans,3,random labels,1,0.30981432360742706,200
+news,200,kmeans,3,random labels,2,0.29549071618037137,200
+news,200,kmeans,3,random labels,3,0.31087533156498676,200
+news,200,kmeans,3,random labels,4,0.32281167108753317,200
+news,200,kmeans,3,one per cluster,0,0.4116710875331565,200
+news,200,kmeans,3,"one per cluster, 1-NN",0,0.4015915119363395,200
+news,200,kmeans,4,random labels,0,0.30875331564986735,200
+news,200,kmeans,4,random labels,1,0.32625994694960214,200
+news,200,kmeans,4,random labels,2,0.3127320954907162,200
+news,200,kmeans,4,random labels,3,0.30795755968169763,200
+news,200,kmeans,4,random labels,4,0.3129973474801061,200
+news,200,kmeans,4,one per cluster,0,0.4153846153846154,200
+news,200,kmeans,4,"one per cluster, 1-NN",0,0.4026525198938992,200
+news,200,random,0,"one per cluster, 1-NN",0,0.296551724137931,200
+news,200,random,0,"one per cluster, 1-NN",1,0.3222811671087533,200
+news,200,random,0,"one per cluster, 1-NN",2,0.2854111405835544,200
+news,200,random,0,"one per cluster, 1-NN",3,0.2790450928381963,200
+news,200,random,0,"one per cluster, 1-NN",4,0.3119363395225464,200
+news,500,lift,0,random labels,0,0.3740053050397878,52
+news,500,lift,0,random labels,1,0.36074270557029176,52
+news,500,lift,0,random labels,2,0.35994694960212203,52
+news,500,lift,0,random labels,3,0.36923076923076925,52
+news,500,lift,0,random labels,4,0.36551724137931035,52
+news,500,lift,0,one per cluster,0,0.3421750663129973,52
+news,500,lift,0,"one per cluster, 1-NN",0,0.2880636604774536,52
+news,500,kmeans,0,random labels,0,0.3506631299734748,500
+news,500,kmeans,0,random labels,1,0.3594164456233422,500
+news,500,kmeans,0,random labels,2,0.3636604774535809,500
+news,500,kmeans,0,random labels,3,0.3822281167108753,500
+news,500,kmeans,0,random labels,4,0.36551724137931035,500
+news,500,kmeans,0,one per cluster,0,0.43448275862068964,500
+news,500,kmeans,0,"one per cluster, 1-NN",0,0.45278514588859414,500
+news,500,kmeans,1,random labels,0,0.3649867374005305,500
+news,500,kmeans,1,random labels,1,0.3570291777188329,500
+news,500,kmeans,1,random labels,2,0.35543766578249336,500
+news,500,kmeans,1,random labels,3,0.3753315649867374,500
+news,500,kmeans,1,random labels,4,0.3594164456233422,500
+news,500,kmeans,1,one per cluster,0,0.44217506631299736,500
+news,500,kmeans,1,"one per cluster, 1-NN",0,0.43952254641909816,500
+news,500,kmeans,2,random labels,0,0.36923076923076925,500
+news,500,kmeans,2,random labels,1,0.3549071618037135,500
+news,500,kmeans,2,random labels,2,0.35251989389920424,500
+news,500,kmeans,2,random labels,3,0.38381962864721486,500
+news,500,kmeans,2,random labels,4,0.3387267904509284,500
+news,500,kmeans,2,one per cluster,0,0.43448275862068964,500
+news,500,kmeans,2,"one per cluster, 1-NN",0,0.44588859416445625,500
+news,500,kmeans,3,random labels,0,0.3647214854111406,500
+news,500,kmeans,3,random labels,1,0.34986737400530504,500
+news,500,kmeans,3,random labels,2,0.36153846153846153,500
+news,500,kmeans,3,random labels,3,0.37374005305039787,500
+news,500,kmeans,3,random labels,4,0.3387267904509284,500
+news,500,kmeans,3,one per cluster,0,0.44111405835543765,500
+news,500,kmeans,3,"one per cluster, 1-NN",0,0.43713527851458883,500
+news,500,kmeans,4,random labels,0,0.36153846153846153,500
+news,500,kmeans,4,random labels,1,0.35915119363395226,500
+news,500,kmeans,4,random labels,2,0.3721485411140584,500
+news,500,kmeans,4,random labels,3,0.3750663129973475,500
+news,500,kmeans,4,random labels,4,0.36021220159151196,500
+news,500,kmeans,4,one per cluster,0,0.4379310344827586,500
+news,500,kmeans,4,"one per cluster, 1-NN",0,0.43315649867374006,500
+news,500,random,0,"one per cluster, 1-NN",0,0.41220159151193636,500
+news,500,random,0,"one per cluster, 1-NN",1,0.38912466843501325,500
+news,500,random,0,"one per cluster, 1-NN",2,0.39018567639257296,500
+news,500,random,0,"one per cluster, 1-NN",3,0.38753315649867376,500
+news,500,random,0,"one per cluster, 1-NN",4,0.41352785145888593,500
+news,1000,lift,0,random labels,0,0.376657824933687,52
+news,1000,lift,0,random labels,1,0.3753315649867374,52
+news,1000,lift,0,random labels,2,0.3716180371352785,52
+news,1000,lift,0,random labels,3,0.38461538461538464,52
+news,1000,lift,0,random labels,4,0.3814323607427056,52
+news,1000,lift,0,one per cluster,0,0.3421750663129973,52
+news,1000,lift,0,"one per cluster, 1-NN",0,0.2880636604774536,52
+news,1000,kmeans,0,random labels,0,0.39177718832891245,1000
+news,1000,kmeans,0,random labels,1,0.3883289124668435,1000
+news,1000,kmeans,0,random labels,2,0.39018567639257296,1000
+news,1000,kmeans,0,random labels,3,0.38806366047745355,1000
+news,1000,kmeans,0,random labels,4,0.4079575596816976,1000
+news,1000,kmeans,0,one per cluster,0,0.4546419098143236,1000
+news,1000,kmeans,0,"one per cluster, 1-NN",0,0.4596816976127321,1000
+news,1000,kmeans,1,random labels,0,0.38488063660477456,1000
+news,1000,kmeans,1,random labels,1,0.39363395225464193,1000
+news,1000,kmeans,1,random labels,2,0.39018567639257296,1000
+news,1000,kmeans,1,random labels,3,0.3870026525198939,1000
+news,1000,kmeans,1,random labels,4,0.39655172413793105,1000
+news,1000,kmeans,1,one per cluster,0,0.4453580901856764,1000
+news,1000,kmeans,1,"one per cluster, 1-NN",0,0.4583554376657825,1000
+news,1000,kmeans,2,random labels,0,0.38726790450928383,1000
+news,1000,kmeans,2,random labels,1,0.4005305039787798,1000
+news,1000,kmeans,2,random labels,2,0.40291777188328914,1000
+news,1000,kmeans,2,random labels,3,0.40079575596816974,1000
+news,1000,kmeans,2,random labels,4,0.3997347480106101,1000
+news,1000,kmeans,2,one per cluster,0,0.46206896551724136,1000
+news,1000,kmeans,2,"one per cluster, 1-NN",0,0.4636604774535809,1000
+news,1000,kmeans,3,random labels,0,0.38116710875331566,1000
+news,1000,kmeans,3,random labels,1,0.3907161803713528,1000
+news,1000,kmeans,3,random labels,2,0.3957559681697613,1000
+news,1000,kmeans,3,random labels,3,0.4015915119363395,1000
+news,1000,kmeans,3,random labels,4,0.39363395225464193,1000
+news,1000,kmeans,3,one per cluster,0,0.4469496021220159,1000
+news,1000,kmeans,3,"one per cluster, 1-NN",0,0.45517241379310347,1000
+news,1000,kmeans,4,random labels,0,0.40291777188328914,1000
+news,1000,kmeans,4,random labels,1,0.3870026525198939,1000
+news,1000,kmeans,4,random labels,2,0.406631299734748,1000
+news,1000,kmeans,4,random labels,3,0.3840848806366048,1000
+news,1000,kmeans,4,random labels,4,0.4023872679045093,1000
+news,1000,kmeans,4,one per cluster,0,0.45570291777188326,1000
+news,1000,kmeans,4,"one per cluster, 1-NN",0,0.4718832891246684,1000
+news,1000,random,0,"one per cluster, 1-NN",0,0.44111405835543765,1000
+news,1000,random,0,"one per cluster, 1-NN",1,0.44190981432360743,1000
+news,1000,random,0,"one per cluster, 1-NN",2,0.4403183023872679,1000
+news,1000,random,0,"one per cluster, 1-NN",3,0.4461538461538462,1000
+news,1000,random,0,"one per cluster, 1-NN",4,0.4469496021220159,1000
+digits,10,lift,0,random labels,0,0.5166666666666667,10
+digits,10,lift,0,random labels,1,0.38055555555555554,10
+digits,10,lift,0,random labels,2,0.36666666666666664,10
+digits,10,lift,0,random labels,3,0.4305555555555556,10
+digits,10,lift,0,random labels,4,0.4166666666666667,10
+digits,10,lift,0,one per cluster,0,0.7888888888888889,10
+digits,10,lift,0,"one per cluster, 1-NN",0,0.7833333333333333,10
+digits,10,kmeans,0,random labels,0,0.4388888888888889,10
+digits,10,kmeans,0,random labels,1,0.375,10
+digits,10,kmeans,0,random labels,2,0.35,10
+digits,10,kmeans,0,random labels,3,0.37222222222222223,10
+digits,10,kmeans,0,random labels,4,0.3638888888888889,10
+digits,10,kmeans,0,one per cluster,0,0.7305555555555555,10
+digits,10,kmeans,0,"one per cluster, 1-NN",0,0.6861111111111111,10
+digits,10,kmeans,1,random labels,0,0.425,10
+digits,10,kmeans,1,random labels,1,0.38055555555555554,10
+digits,10,kmeans,1,random labels,2,0.3416666666666667,10
+digits,10,kmeans,1,random labels,3,0.41944444444444445,10
+digits,10,kmeans,1,random labels,4,0.35,10
+digits,10,kmeans,1,one per cluster,0,0.7,10
+digits,10,kmeans,1,"one per cluster, 1-NN",0,0.6638888888888889,10
+digits,10,kmeans,2,random labels,0,0.42777777777777776,10
+digits,10,kmeans,2,random labels,1,0.37222222222222223,10
+digits,10,kmeans,2,random labels,2,0.35,10
+digits,10,kmeans,2,random labels,3,0.4166666666666667,10
+digits,10,kmeans,2,random labels,4,0.4305555555555556,10
+digits,10,kmeans,2,one per cluster,0,0.7277777777777777,10
+digits,10,kmeans,2,"one per cluster, 1-NN",0,0.7055555555555556,10
+digits,10,kmeans,3,random labels,0,0.43333333333333335,10
+digits,10,kmeans,3,random labels,1,0.36944444444444446,10
+digits,10,kmeans,3,random labels,2,0.37222222222222223,10
+digits,10,kmeans,3,random labels,3,0.4527777777777778,10
+digits,10,kmeans,3,random labels,4,0.43333333333333335,10
+digits,10,kmeans,3,one per cluster,0,0.7916666666666666,10
+digits,10,kmeans,3,"one per cluster, 1-NN",0,0.6861111111111111,10
+digits,10,kmeans,4,random labels,0,0.4777777777777778,10
+digits,10,kmeans,4,random labels,1,0.4666666666666667,10
+digits,10,kmeans,4,random labels,2,0.44722222222222224,10
+digits,10,kmeans,4,random labels,3,0.4305555555555556,10
+digits,10,kmeans,4,random labels,4,0.3416666666666667,10
+digits,10,kmeans,4,one per cluster,0,0.775,10
+digits,10,kmeans,4,"one per cluster, 1-NN",0,0.7138888888888889,10
+digits,10,random,0,"one per cluster, 1-NN",0,0.5194444444444445,10
+digits,10,random,0,"one per cluster, 1-NN",1,0.45,10
+digits,10,random,0,"one per cluster, 1-NN",2,0.5527777777777778,10
+digits,10,random,0,"one per cluster, 1-NN",3,0.4888888888888889,10
+digits,10,random,0,"one per cluster, 1-NN",4,0.5333333333333333,10
+digits,20,lift,0,random labels,0,0.6416666666666667,11
+digits,20,lift,0,random labels,1,0.6222222222222222,11
+digits,20,lift,0,random labels,2,0.7583333333333333,11
+digits,20,lift,0,random labels,3,0.7194444444444444,11
+digits,20,lift,0,random labels,4,0.6083333333333333,11
+digits,20,lift,0,one per cluster,0,0.7888888888888889,11
+digits,20,lift,0,"one per cluster, 1-NN",0,0.8,11
+digits,20,kmeans,0,random labels,0,0.7111111111111111,20
+digits,20,kmeans,0,random labels,1,0.675,20
+digits,20,kmeans,0,random labels,2,0.6333333333333333,20
+digits,20,kmeans,0,random labels,3,0.7472222222222222,20
+digits,20,kmeans,0,random labels,4,0.6944444444444444,20
+digits,20,kmeans,0,one per cluster,0,0.8805555555555555,20
+digits,20,kmeans,0,"one per cluster, 1-NN",0,0.8416666666666667,20
+digits,20,kmeans,1,random labels,0,0.7444444444444445,20
+digits,20,kmeans,1,random labels,1,0.725,20
+digits,20,kmeans,1,random labels,2,0.6444444444444445,20
+digits,20,kmeans,1,random labels,3,0.7555555555555555,20
+digits,20,kmeans,1,random labels,4,0.7166666666666667,20
+digits,20,kmeans,1,one per cluster,0,0.9111111111111111,20
+digits,20,kmeans,1,"one per cluster, 1-NN",0,0.8666666666666667,20
+digits,20,kmeans,2,random labels,0,0.7,20
+digits,20,kmeans,2,random labels,1,0.6305555555555555,20
+digits,20,kmeans,2,random labels,2,0.6055555555555555,20
+digits,20,kmeans,2,random labels,3,0.7388888888888889,20
+digits,20,kmeans,2,random labels,4,0.7722222222222223,20
+digits,20,kmeans,2,one per cluster,0,0.9388888888888889,20
+digits,20,kmeans,2,"one per cluster, 1-NN",0,0.8694444444444445,20
+digits,20,kmeans,3,random labels,0,0.6916666666666667,20
+digits,20,kmeans,3,random labels,1,0.6527777777777778,20
+digits,20,kmeans,3,random labels,2,0.6138888888888889,20
+digits,20,kmeans,3,random labels,3,0.7333333333333333,20
+digits,20,kmeans,3,random labels,4,0.7333333333333333,20
+digits,20,kmeans,3,one per cluster,0,0.9027777777777778,20
+digits,20,kmeans,3,"one per cluster, 1-NN",0,0.8527777777777777,20
+digits,20,kmeans,4,random labels,0,0.6777777777777778,20
+digits,20,kmeans,4,random labels,1,0.6305555555555555,20
+digits,20,kmeans,4,random labels,2,0.65,20
+digits,20,kmeans,4,random labels,3,0.7472222222222222,20
+digits,20,kmeans,4,random labels,4,0.6722222222222223,20
+digits,20,kmeans,4,one per cluster,0,0.8694444444444445,20
+digits,20,kmeans,4,"one per cluster, 1-NN",0,0.8222222222222222,20
+digits,20,random,0,"one per cluster, 1-NN",0,0.6527777777777778,20
+digits,20,random,0,"one per cluster, 1-NN",1,0.6361111111111111,20
+digits,20,random,0,"one per cluster, 1-NN",2,0.65,20
+digits,20,random,0,"one per cluster, 1-NN",3,0.5833333333333334,20
+digits,20,random,0,"one per cluster, 1-NN",4,0.5666666666666667,20
+digits,50,lift,0,random labels,0,0.6944444444444444,11
+digits,50,lift,0,random labels,1,0.7888888888888889,11
+digits,50,lift,0,random labels,2,0.7833333333333333,11
+digits,50,lift,0,random labels,3,0.7888888888888889,11
+digits,50,lift,0,random labels,4,0.7055555555555556,11
+digits,50,lift,0,one per cluster,0,0.7888888888888889,11
+digits,50,lift,0,"one per cluster, 1-NN",0,0.8,11
+digits,50,kmeans,0,random labels,0,0.7888888888888889,50
+digits,50,kmeans,0,random labels,1,0.8722222222222222,50
+digits,50,kmeans,0,random labels,2,0.9222222222222223,50
+digits,50,kmeans,0,random labels,3,0.8444444444444444,50
+digits,50,kmeans,0,random labels,4,0.8277777777777777,50
+digits,50,kmeans,0,one per cluster,0,0.9333333333333333,50
+digits,50,kmeans,0,"one per cluster, 1-NN",0,0.8888888888888888,50
+digits,50,kmeans,1,random labels,0,0.8555555555555555,50
+digits,50,kmeans,1,random labels,1,0.8888888888888888,50
+digits,50,kmeans,1,random labels,2,0.9388888888888889,50
+digits,50,kmeans,1,random labels,3,0.8111111111111111,50
+digits,50,kmeans,1,random labels,4,0.825,50
+digits,50,kmeans,1,one per cluster,0,0.9416666666666667,50
+digits,50,kmeans,1,"one per cluster, 1-NN",0,0.9083333333333333,50
+digits,50,kmeans,2,random labels,0,0.8416666666666667,50
+digits,50,kmeans,2,random labels,1,0.8916666666666667,50
+digits,50,kmeans,2,random labels,2,0.9194444444444444,50
+digits,50,kmeans,2,random labels,3,0.8277777777777777,50
+digits,50,kmeans,2,random labels,4,0.8666666666666667,50
+digits,50,kmeans,2,one per cluster,0,0.925,50
+digits,50,kmeans,2,"one per cluster, 1-NN",0,0.9055555555555556,50
+digits,50,kmeans,3,random labels,0,0.8222222222222222,50
+digits,50,kmeans,3,random labels,1,0.8388888888888889,50
+digits,50,kmeans,3,random labels,2,0.925,50
+digits,50,kmeans,3,random labels,3,0.8694444444444445,50
+digits,50,kmeans,3,random labels,4,0.8222222222222222,50
+digits,50,kmeans,3,one per cluster,0,0.9472222222222222,50
+digits,50,kmeans,3,"one per cluster, 1-NN",0,0.925,50
+digits,50,kmeans,4,random labels,0,0.8527777777777777,50
+digits,50,kmeans,4,random labels,1,0.8527777777777777,50
+digits,50,kmeans,4,random labels,2,0.925,50
+digits,50,kmeans,4,random labels,3,0.8583333333333333,50
+digits,50,kmeans,4,random labels,4,0.8444444444444444,50
+digits,50,kmeans,4,one per cluster,0,0.9305555555555556,50
+digits,50,kmeans,4,"one per cluster, 1-NN",0,0.9111111111111111,50
+digits,50,random,0,"one per cluster, 1-NN",0,0.8472222222222222,50
+digits,50,random,0,"one per cluster, 1-NN",1,0.8722222222222222,50
+digits,50,random,0,"one per cluster, 1-NN",2,0.8555555555555555,50
+digits,50,random,0,"one per cluster, 1-NN",3,0.8388888888888889,50
+digits,50,random,0,"one per cluster, 1-NN",4,0.75,50
+digits,100,lift,0,random labels,0,0.7888888888888889,11
+digits,100,lift,0,random labels,1,0.7888888888888889,11
+digits,100,lift,0,random labels,2,0.7833333333333333,11
+digits,100,lift,0,random labels,3,0.7722222222222223,11
+digits,100,lift,0,random labels,4,0.7888888888888889,11
+digits,100,lift,0,one per cluster,0,0.7888888888888889,11
+digits,100,lift,0,"one per cluster, 1-NN",0,0.8,11
+digits,100,kmeans,0,random labels,0,0.9083333333333333,100
+digits,100,kmeans,0,random labels,1,0.9416666666666667,100
+digits,100,kmeans,0,random labels,2,0.9,100
+digits,100,kmeans,0,random labels,3,0.9388888888888889,100
+digits,100,kmeans,0,random labels,4,0.9444444444444444,100
+digits,100,kmeans,0,one per cluster,0,0.9694444444444444,100
+digits,100,kmeans,0,"one per cluster, 1-NN",0,0.9416666666666667,100
+digits,100,kmeans,1,random labels,0,0.8916666666666667,100
+digits,100,kmeans,1,random labels,1,0.9388888888888889,100
+digits,100,kmeans,1,random labels,2,0.9027777777777778,100
+digits,100,kmeans,1,random labels,3,0.9305555555555556,100
+digits,100,kmeans,1,random labels,4,0.9222222222222223,100
+digits,100,kmeans,1,one per cluster,0,0.9611111111111111,100
+digits,100,kmeans,1,"one per cluster, 1-NN",0,0.9361111111111111,100
+digits,100,kmeans,2,random labels,0,0.8638888888888889,100
+digits,100,kmeans,2,random labels,1,0.9305555555555556,100
+digits,100,kmeans,2,random labels,2,0.8944444444444445,100
+digits,100,kmeans,2,random labels,3,0.8916666666666667,100
+digits,100,kmeans,2,random labels,4,0.9027777777777778,100
+digits,100,kmeans,2,one per cluster,0,0.9472222222222222,100
+digits,100,kmeans,2,"one per cluster, 1-NN",0,0.9472222222222222,100
+digits,100,kmeans,3,random labels,0,0.8777777777777778,100
+digits,100,kmeans,3,random labels,1,0.9111111111111111,100
+digits,100,kmeans,3,random labels,2,0.8972222222222223,100
+digits,100,kmeans,3,random labels,3,0.8944444444444445,100
+digits,100,kmeans,3,random labels,4,0.9333333333333333,100
+digits,100,kmeans,3,one per cluster,0,0.9611111111111111,100
+digits,100,kmeans,3,"one per cluster, 1-NN",0,0.9472222222222222,100
+digits,100,kmeans,4,random labels,0,0.8583333333333333,100
+digits,100,kmeans,4,random labels,1,0.9333333333333333,100
+digits,100,kmeans,4,random labels,2,0.9,100
+digits,100,kmeans,4,random labels,3,0.9388888888888889,100
+digits,100,kmeans,4,random labels,4,0.9305555555555556,100
+digits,100,kmeans,4,one per cluster,0,0.9694444444444444,100
+digits,100,kmeans,4,"one per cluster, 1-NN",0,0.9611111111111111,100
+digits,100,random,0,"one per cluster, 1-NN",0,0.9055555555555556,100
+digits,100,random,0,"one per cluster, 1-NN",1,0.9138888888888889,100
+digits,100,random,0,"one per cluster, 1-NN",2,0.8944444444444445,100
+digits,100,random,0,"one per cluster, 1-NN",3,0.9083333333333333,100
+digits,100,random,0,"one per cluster, 1-NN",4,0.8472222222222222,100
+digits,200,lift,0,random labels,0,0.7833333333333333,11
+digits,200,lift,0,random labels,1,0.7888888888888889,11
+digits,200,lift,0,random labels,2,0.7888888888888889,11
+digits,200,lift,0,random labels,3,0.7833333333333333,11
+digits,200,lift,0,random labels,4,0.7888888888888889,11
+digits,200,lift,0,one per cluster,0,0.7888888888888889,11
+digits,200,lift,0,"one per cluster, 1-NN",0,0.8,11
+digits,200,kmeans,0,random labels,0,0.9472222222222222,200
+digits,200,kmeans,0,random labels,1,0.9555555555555556,200
+digits,200,kmeans,0,random labels,2,0.9555555555555556,200
+digits,200,kmeans,0,random labels,3,0.9555555555555556,200
+digits,200,kmeans,0,random labels,4,0.9527777777777777,200
+digits,200,kmeans,0,one per cluster,0,0.9722222222222222,200
+digits,200,kmeans,0,"one per cluster, 1-NN",0,0.9638888888888889,200
+digits,200,kmeans,1,random labels,0,0.9361111111111111,200
+digits,200,kmeans,1,random labels,1,0.9416666666666667,200
+digits,200,kmeans,1,random labels,2,0.9527777777777777,200
+digits,200,kmeans,1,random labels,3,0.9527777777777777,200
+digits,200,kmeans,1,random labels,4,0.95,200
+digits,200,kmeans,1,one per cluster,0,0.9694444444444444,200
+digits,200,kmeans,1,"one per cluster, 1-NN",0,0.9583333333333334,200
+digits,200,kmeans,2,random labels,0,0.9444444444444444,200
+digits,200,kmeans,2,random labels,1,0.9388888888888889,200
+digits,200,kmeans,2,random labels,2,0.9583333333333334,200
+digits,200,kmeans,2,random labels,3,0.9666666666666667,200
+digits,200,kmeans,2,random labels,4,0.9527777777777777,200
+digits,200,kmeans,2,one per cluster,0,0.975,200
+digits,200,kmeans,2,"one per cluster, 1-NN",0,0.9638888888888889,200
+digits,200,kmeans,3,random labels,0,0.95,200
+digits,200,kmeans,3,random labels,1,0.9416666666666667,200
+digits,200,kmeans,3,random labels,2,0.9527777777777777,200
+digits,200,kmeans,3,random labels,3,0.9611111111111111,200
+digits,200,kmeans,3,random labels,4,0.9555555555555556,200
+digits,200,kmeans,3,one per cluster,0,0.975,200
+digits,200,kmeans,3,"one per cluster, 1-NN",0,0.9666666666666667,200
+digits,200,kmeans,4,random labels,0,0.9305555555555556,200
+digits,200,kmeans,4,random labels,1,0.9444444444444444,200
+digits,200,kmeans,4,random labels,2,0.9416666666666667,200
+digits,200,kmeans,4,random labels,3,0.9694444444444444,200
+digits,200,kmeans,4,random labels,4,0.9611111111111111,200
+digits,200,kmeans,4,one per cluster,0,0.975,200
+digits,200,kmeans,4,"one per cluster, 1-NN",0,0.9611111111111111,200
+digits,200,random,0,"one per cluster, 1-NN",0,0.9333333333333333,200
+digits,200,random,0,"one per cluster, 1-NN",1,0.925,200
+digits,200,random,0,"one per cluster, 1-NN",2,0.9333333333333333,200
+digits,200,random,0,"one per cluster, 1-NN",3,0.9444444444444444,200
+digits,200,random,0,"one per cluster, 1-NN",4,0.9333333333333333,200
