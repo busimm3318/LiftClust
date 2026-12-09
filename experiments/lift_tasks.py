@@ -32,6 +32,24 @@ Pre-registered criterion (fixed before the runs). Lift clustering can replace k-
     topics  its NMI is at least k-means's mean NMI - 0.005.
 Times are reported, not judged.
 
+Follow-up hypothesis (the author's, written after the ctl results and before the runs below): lift clustering
+does better when the number of clusters equals the number of labels (k = L; ctl showed lift ahead only at
+k = 100 with 100 labels). Tested on settings not yet seen, with the same lift defaults:
+    data    MNIST and Fashion-MNIST (PCA to 50 dimensions fitted on the 60,000 training images; the 10,000 test
+            images), 20 Newsgroups (LSA as in topics; a random 80/20 split) and scikit-learn's 8x8 digits (a
+            random 80/20 split); budgets L = k in {10, 20, 50, 100, 200, 500, 1000} (digits: up to 200)
+    H1      cluster-then-label as in ctl with k = L and L random labelled training points (5 draws; k-means seeds
+            0-4): lift's mean test accuracy >= k-means's in at least 2/3 of the (data, L) settings, the seen
+            (MNIST, 100) excluded
+    H2      one label per cluster (low-budget active learning, as TypiClust, Hacohen et al. 2022, picks the points
+            to label): lift labels each basin's lowest element (its representative), k-means each cluster's most
+            typical element (largest inverse mean distance to its 20 nearest members); clusters take the label
+            of their labelled element and a test image the label of its nearest training image's cluster.
+            Holds when lift >= k-means in at least 2/3 of the settings ((MNIST, 100) excluded). Reported alongside:
+            the same labelled sets used by a 1-nearest-neighbour classifier, and L random training points.
+
+    python -m experiments.lift_tasks budget     # -> results/lift_tasks_budget.csv
+
     python -m experiments.lift_tasks ivf | pq | ctl | topics | report
 """
 from __future__ import annotations
@@ -47,7 +65,7 @@ from experiments.lift_cluster import knn_graph, lift_cluster
 
 RESULTS = os.path.join(os.path.dirname(__file__), "results")
 DATA = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
-OUT = {t: os.path.join(RESULTS, f"lift_tasks_{t}.csv") for t in ("ivf", "pq", "ctl", "topics")}
+OUT = {t: os.path.join(RESULTS, f"lift_tasks_{t}.csv") for t in ("ivf", "pq", "ctl", "topics", "budget")}
 
 
 def lift_centers(X, k):
@@ -202,6 +220,129 @@ def topics():
     return _save(rows, "topics")
 
 
+# --------------------------------------------------------------------------------------------- k = L
+
+BUDGETS = (10, 20, 50, 100, 200, 500, 1000)
+
+
+def _split_data(name):
+    """(train X, train y, test X, test y)."""
+    from sklearn.datasets import fetch_openml, load_digits
+    from sklearn.decomposition import PCA
+    from sklearn.model_selection import train_test_split
+
+    if name in ("mnist", "fashion"):
+        m = fetch_openml("mnist_784" if name == "mnist" else "Fashion-MNIST", version=1,
+                         data_home=os.path.join(DATA, "sklearn"), as_frame=False, parser="liac-arff")
+        X, y = m.data.astype(np.float64) / 255.0, m.target.astype(int)
+        pca = PCA(50, random_state=0).fit(X[:60_000])
+        return pca.transform(X[:60_000]), y[:60_000], pca.transform(X[60_000:]), y[60_000:]
+    if name == "news":
+        from sklearn.datasets import fetch_20newsgroups
+        from sklearn.decomposition import TruncatedSVD
+        from sklearn.feature_extraction.text import TfidfVectorizer
+        from sklearn.preprocessing import normalize
+
+        d = fetch_20newsgroups(subset="all", remove=("headers", "footers", "quotes"), data_home=os.path.join(DATA, "sklearn"))
+        T = TfidfVectorizer(sublinear_tf=True, stop_words="english", min_df=3).fit_transform(d.data)
+        X, y = normalize(TruncatedSVD(100, random_state=0).fit_transform(T)), d.target
+    else:
+        d = load_digits()
+        X, y = d.data.astype(np.float64), d.target
+    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)
+    return Xtr, ytr, Xte, yte
+
+
+def _typical(X, labels, k, K=20):
+    """Per cluster, the member with the largest inverse mean distance to its K nearest members (TypiClust)."""
+    import faiss
+
+    out = np.empty(k, dtype=np.int64)
+    for c in range(k):
+        mem = np.flatnonzero(labels == c)
+        if len(mem) <= 2:
+            out[c] = mem[0]
+            continue
+        kk = min(K, len(mem) - 1)
+        idx = faiss.IndexFlatL2(X.shape[1])
+        Xm = np.ascontiguousarray(X[mem], dtype=np.float32)
+        idx.add(Xm)
+        D, _ = idx.search(Xm, kk + 1)
+        out[c] = mem[np.argmax(1.0 / (np.sqrt(np.maximum(D[:, 1:], 0)).mean(1) + 1e-12))]
+    return out
+
+
+def budget(datasets=("mnist", "fashion", "news", "digits")):
+    import faiss
+    from sklearn.cluster import KMeans
+
+    from experiments.lift_cluster import DEFAULTS, lift, merge, reference_radius
+
+    rows = []
+    for name in datasets:
+        Xtr, ytr, Xte, yte = _split_data(name)
+        X64 = np.ascontiguousarray(Xtr, dtype=np.float64)
+        nn = faiss.IndexFlatL2(Xtr.shape[1])
+        nn.add(Xtr.astype(np.float32))
+        test_nn = nn.search(np.ascontiguousarray(Xte, dtype=np.float32), 1)[1][:, 0]
+        D, I = knn_graph(X64)
+        z = lift(D, I, reference_radius(D), DEFAULTS["T"], DEFAULTS["eta"])     # heights do not depend on k
+        for L in BUDGETS:
+            if L > len(Xtr) // 5:
+                continue
+            labels, reps = merge(z, I, L, tie=D.mean(1))
+            kk = labels.max() + 1
+            C = np.zeros((kk, Xtr.shape[1]))
+            np.add.at(C, labels, X64)
+            C /= np.bincount(labels, minlength=kk)[:, None]
+            runs = [("lift", 0, C, labels, reps)]
+            for seed in range(5):
+                km = KMeans(L, random_state=seed).fit(X64)
+                runs.append(("kmeans", seed, km.cluster_centers_, km.labels_, _typical(X64, km.labels_, L)))
+            for method, seed, Cm, lab, rep in runs:
+                k_m = lab.max() + 1
+                for draw in range(5):                                 # H1: L random labels
+                    lab_idx = np.random.default_rng(draw).choice(len(Xtr), L, replace=False)
+                    cl = _cluster_label(lab, Cm, Xtr, ytr, lab_idx, k_m)
+                    rows.append(dict(data=name, L=L, method=method, seed=seed, protocol="random labels", draw=draw,
+                                     accuracy=float((cl[lab[test_nn]] == yte).mean()), clusters=k_m))
+                # H2: one label per cluster, at its representative
+                cl = np.full(k_m, -1)
+                cl[lab[rep]] = ytr[rep]
+                rows.append(dict(data=name, L=L, method=method, seed=seed, protocol="one per cluster", draw=0,
+                                 accuracy=float((cl[lab[test_nn]] == yte).mean()), clusters=k_m))
+                rows.append(dict(data=name, L=L, method=method, seed=seed, protocol="one per cluster, 1-NN", draw=0,
+                                 accuracy=float((ytr[rep][_nearest(Xtr[rep], Xte)] == yte).mean()), clusters=k_m))
+            for draw in range(5):                                     # reference: L random points, 1-NN
+                pick = np.random.default_rng(100 + draw).choice(len(Xtr), L, replace=False)
+                rows.append(dict(data=name, L=L, method="random", seed=0, protocol="one per cluster, 1-NN", draw=draw,
+                                 accuracy=float((ytr[pick][_nearest(Xtr[pick], Xte)] == yte).mean()), clusters=L))
+            df = pd.DataFrame(rows)
+            df.to_csv(OUT["budget"], index=False)
+            g = df[(df.data == name) & (df.L == L)].groupby(["protocol", "method"]).accuracy.mean().unstack()
+            print(f"{name} L = k = {L}\n" + g.round(4).to_string(), flush=True)
+    return pd.DataFrame(rows)
+
+
+def _nearest(A, B):
+    import faiss
+
+    idx = faiss.IndexFlatL2(A.shape[1])
+    idx.add(np.ascontiguousarray(A, dtype=np.float32))
+    return idx.search(np.ascontiguousarray(B, dtype=np.float32), 1)[1][:, 0]
+
+
+def budget_report():
+    df = pd.read_csv(OUT["budget"])
+    g = df.groupby(["protocol", "data", "L", "method"]).accuracy.mean().unstack()
+    pd.set_option("display.width", 250)
+    print(g.round(4).to_string())
+    for proto, h in (("random labels", "H1"), ("one per cluster", "H2")):
+        t = g.loc[proto].drop(index=("mnist", 100), errors="ignore")
+        win = int((t["lift"] >= t["kmeans"]).sum())
+        print(f"{h} ({proto}): lift >= k-means in {win}/{len(t)} (need {int(np.ceil(2 * len(t) / 3))}) -> {win >= 2 * len(t) / 3}")
+
+
 # --------------------------------------------------------------------------------------------- verdict
 
 def report():
@@ -242,4 +383,5 @@ def report():
 
 
 if __name__ == "__main__":
-    {"ivf": ivf, "pq": pq, "ctl": ctl, "topics": topics, "report": report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+    {"ivf": ivf, "pq": pq, "ctl": ctl, "topics": topics, "report": report, "budget": budget,
+     "budget_report": budget_report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
