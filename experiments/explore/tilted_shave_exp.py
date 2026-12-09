@@ -60,8 +60,8 @@ print(df.round(3).to_string(index=False))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from experiments.accelerators_markov import _korean_font
-from experiments.analyze_markov_tail import INK, SERIES, SURFACE
+from experiments.common import korean_font as _korean_font
+from experiments.common import INK, SERIES, SURFACE
 plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
 titles = {"flat cut": "수평으로 깎기", "tilted plane": "최저점을 지나는 기울인 평면 기준",
           "above own floor": "자기 분지 바닥 기준 높이", "density ratio to own peak": "자기 분지 봉우리 대비 밀도"}

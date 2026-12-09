@@ -1,17 +1,17 @@
 """Lift clustering on an equal footing with its controls, and where it should be at home.
 
-Part A: same engine. The section-20 runs gave lift an exact all-pairs neighbour graph (O(n^2 d), 185 s on
+Part A: same engine. The first runs (lift_cluster, lift_tasks) gave lift an exact all-pairs neighbour graph (O(n^2 d), 185 s on
 a 262k SIFT sample) and a slow graph symmetrisation, while k-means ran on FAISS's optimised GEMM. Here the
 neighbour graph is FAISS's approximate HNSW search (M 32, efSearch 128; 0.99 neighbour recall on the SIFT
-sample), the lifting step and the symmetrisation are numba kernels (results identical to section 20 on the
+sample), the lifting step and the symmetrisation are numba kernels (results identical to the first runs on the
 exact graph), and every method runs in the same process, with the same 4 threads, one after the other on the
 same data; times include everything from the raw vectors to the centers.
-    ivf       SIFT1M and GloVe-1.2M, nlist 1024, the section-19 training samples (seeds 0 and 1): FAISS k-means
+    ivf       SIFT1M and GloVe-1.2M, nlist 1024, the reference training samples (seeds 0 and 1): FAISS k-means
               (25 iterations) against lift; build time, vectors scanned at recall 0.90 and 0.95
     pq        SIFT1M, 16 x 256: FAISS PQ training against lift; time, MSE, recall@10
-    cluster   the seven sets of section 20.3: k-means (scikit-learn, 3 starts) against lift on the HNSW graph;
+    cluster   the seven sets of docs/results.md section 3: k-means (scikit-learn, 3 starts) against lift on the HNSW graph;
               time and ARI
-The section-20 criteria are re-applied to ivf and pq.
+The criteria of lift_tasks are re-applied to ivf and pq.
 
 Part B: settings that favour density-based clustering (written before the runs; lift defaults unchanged).
     embed     clustering of 2-D and 5-D UMAP embeddings (n_neighbors 15, min_dist 0, as BERTopic and single-cell
@@ -69,7 +69,7 @@ def _save(rows, key):
 def ivf():
     import faiss
 
-    from experiments.ivf_markov import evaluate, load, prefix
+    from experiments.common import evaluate, load, prefix
 
     rows = []
     for name in ("sift", "glove"):
@@ -93,7 +93,7 @@ def ivf():
 def pq():
     import faiss
 
-    from experiments.ivf_markov import load, prefix
+    from experiments.common import load, prefix
 
     xb, xq, gt = load("sift")
     xt = np.load(prefix("sift", 0) + "-xt.npy")[:65_536]
@@ -232,7 +232,7 @@ def shapes():
 
 
 def report():
-    from experiments.ivf_markov import cost_at
+    from experiments.common import cost_at
 
     pd.set_option("display.width", 250)
     if os.path.exists(OUT["ivf"]):

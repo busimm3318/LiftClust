@@ -48,7 +48,6 @@ one cluster.
     python -m experiments.lift_cluster develop      # choose m-independent eta, T on the development data
     python -m experiments.lift_cluster evaluate     # -> results/lift_cluster.csv
     python -m experiments.lift_cluster scaling      # time against n (8-D mixtures, 10^4 .. 10^6)
-    python -m experiments.lift_cluster figure
 """
 from __future__ import annotations
 
@@ -58,235 +57,22 @@ import time
 
 import numpy as np
 import pandas as pd
-from numba import njit, prange
+
+# the algorithm lives in the liftclust package; re-exported here for the experiment modules
+from liftclust.core import (DEFAULTS, M, _find, _near_share, _symmetric, _symmetric_nb, _tomato_tree,  # noqa: F401
+                            knn_graph, lift, lift_cluster, merge, n_minima, reference_radius)
 
 RESULTS = os.path.join(os.path.dirname(__file__), "results")
 OUT = os.path.join(RESULTS, "lift_cluster.csv")
 DEV = os.path.join(RESULTS, "lift_cluster_dev.csv")
 DATA = os.path.join(os.path.dirname(os.path.dirname(__file__)), "data")
-M = 32
-# fixed after develop(); None until then
-DEFAULTS = dict(eta=0.05, T=20)               # develop() after the merge fix: largest mean ARI with k given (0.480)
-
-
-# --------------------------------------------------------------------------------------------- algorithm
-
-def knn_graph(X, m=M, method="exact"):
-    """(distances, indices) of the m nearest neighbours of every element, itself excluded.
-
-    method "exact": FAISS IndexFlatL2 (all pairs, O(n^2 d)); "hnsw": FAISS IndexHNSWFlat (M = 32,
-    efConstruction 80, efSearch 128), the approximate search graph-based clustering uses at scale;
-    "nndescent": pynndescent's NN-descent, which builds the graph directly (0.988 neighbour recall, 6 s against
-    HNSW's 28 s on the 262k SIFT sample)."""
-    import faiss
-
-    X32 = np.ascontiguousarray(X, dtype=np.float32)
-    if method == "nndescent":                       # NN-descent (pynndescent): builds the kNN graph directly
-        from pynndescent import NNDescent
-
-        I, D = NNDescent(X32, n_neighbors=m + 1, random_state=0, n_jobs=-1).neighbor_graph
-        return D[:, 1:].astype(np.float64), I[:, 1:].astype(np.int64)
-    if method == "hnsw":
-        index = faiss.IndexHNSWFlat(X32.shape[1], 32)
-        index.hnsw.efConstruction = 80
-        index.add(X32)
-        index.hnsw.efSearch = 128
-    else:
-        index = faiss.IndexFlatL2(X32.shape[1])
-        index.add(X32)
-    D, I = index.search(X32, m + 1)
-    self_first = I[:, 0] == np.arange(len(X32))
-    D = np.where(self_first[:, None], D[:, 1:], D[:, :-1])
-    I = np.where(self_first[:, None], I[:, 1:], I[:, :-1])
-    return np.sqrt(np.maximum(D, 0)).astype(np.float64), I.astype(np.int64)
-
-
-def reference_radius(D):
-    """Median distance to the (m/2)-th neighbour."""
-    return float(np.median(D[:, D.shape[1] // 2 - 1]))
-
-
-@njit(cache=True, parallel=True)
-def _near_share(D2, I, z, r2, out):
-    n, m = D2.shape
-    for i in prange(n):
-        c = 0
-        for j in range(m):
-            dz = z[i] - z[I[i, j]]
-            if D2[i, j] + dz * dz < r2:
-                c += 1
-        out[i] = c / m
-
-
-def lift(D, I, r, T, eta, beta=0.0):
-    """Heights after T lifting steps on the neighbour graph.
-
-    The descent of an element grows with the share f of its neighbours that are near in the lifted space:
-    linearly (beta = 0: z += eta r (1 - 2 f), the rule above) or exponentially (beta > 0: f is replaced by
-    (exp(beta f) - 1) / (exp(beta) - 1), so dense elements sink disproportionately; the author's variant)."""
-    n, m = D.shape
-    D2, r2 = np.ascontiguousarray(D * D), r * r
-    I = np.ascontiguousarray(I)
-    z = np.zeros(n)
-    f = np.empty(n)
-    for _ in range(T):
-        _near_share(D2, I, z, r2, f)
-        if beta > 0:
-            f = np.expm1(beta * f) / np.expm1(beta)
-        z += eta * r * (1.0 - 2.0 * f)
-        z -= z.mean()
-    return z
-
-
-def n_minima(z, I, tie):
-    """Number of basins (local minima on the symmetrised graph) before any merge."""
-    order = np.lexsort((tie, z))
-    off, adj = _symmetric(I)
-    basin, _, _ = _tomato_tree(z, order, off, adj)
-    return int((basin == np.arange(len(z))).sum())
-
-
-@njit(cache=True)
-def _find(parent, a):
-    root = a
-    while parent[root] != root:
-        root = parent[root]
-    while parent[a] != root:
-        nxt = parent[a]
-        parent[a] = root
-        a = nxt
-    return root
-
-
-@njit(cache=True)
-def _tomato_tree(z, order, off, adj):
-    """ToMATo's merge tree on heights z (minima = modes), elements taken from the lowest up.
-
-    Returns basin (the local minimum each element runs down to: the basin of its lowest already-processed
-    neighbour), up (for a merged minimum, the minimum of the set it joined) and pers (the depth of a merged
-    minimum below the saddle where it joined; inf for minima never merged).
-    """
-    n = len(z)
-    parent = np.full(n, -1, dtype=np.int64)
-    basin = np.full(n, -1, dtype=np.int64)
-    up = np.full(n, -1, dtype=np.int64)
-    pers = np.full(n, np.inf)
-    for v in order:
-        best = -1
-        for e in range(off[v], off[v + 1]):
-            u = adj[e]
-            if parent[u] >= 0 and (best < 0 or z[u] < z[best]):
-                best = u
-        if best < 0:
-            parent[v] = v
-            basin[v] = v
-            continue
-        basin[v] = basin[best]
-        ri = _find(parent, best)
-        parent[v] = ri
-        for e in range(off[v], off[v + 1]):
-            u = adj[e]
-            if parent[u] < 0:
-                continue
-            ru = _find(parent, u)
-            ri = _find(parent, ri)
-            if ru == ri:
-                continue
-            hi, lo = (ru, ri) if z[ru] > z[ri] else (ri, ru)
-            parent[hi] = lo
-            up[hi] = lo
-            pers[hi] = z[v] - z[hi]
-    return basin, up, pers
-
-
-@njit(cache=True)
-def _symmetric_nb(I):
-    n, m = I.shape
-    deg = np.zeros(n + 1, dtype=np.int64)
-    for i in range(n):
-        for j in range(m):
-            deg[i + 1] += 1
-            deg[I[i, j] + 1] += 1
-    off = np.cumsum(deg)
-    pos = off[:-1].copy()
-    adj = np.empty(off[-1], dtype=np.int64)
-    for i in range(n):
-        for j in range(m):
-            u = I[i, j]
-            adj[pos[i]] = u
-            pos[i] += 1
-            adj[pos[u]] = i
-            pos[u] += 1
-    # sort every list and drop repeated edges (the same lists, in the same order, as np.unique gave)
-    off2 = np.zeros(n + 1, dtype=np.int64)
-    for i in range(n):
-        seg = np.sort(adj[off[i]:off[i + 1]])
-        w = 0
-        for t in range(len(seg)):
-            if t == 0 or seg[t] != seg[t - 1]:
-                adj[off[i] + w] = seg[t]
-                w += 1
-        off2[i + 1] = w
-    off2 = np.cumsum(off2)
-    out = np.empty(off2[-1], dtype=np.int64)
-    for i in range(n):
-        out[off2[i]:off2[i + 1]] = adj[off[i]:off[i] + off2[i + 1] - off2[i]]
-    return off2, out
-
-
-def _symmetric(I):
-    """CSR adjacency of the symmetrised neighbour graph, each list sorted and without repeats (O(n m log m))."""
-    return _symmetric_nb(np.ascontiguousarray(I, dtype=np.int64))
-
-
-def merge(z, I, k=None, tie=None):
-    """Basins of z on the neighbour graph, merged by persistence: exactly k clusters (the k - 1 most persistent
-    minima besides the deepest), or, without k, the minima above the largest gap of the persistence diagram.
-    Equal heights are taken in the order of ``tie`` (smaller first; the mean neighbour distance by default)."""
-    tie = np.zeros(len(z)) if tie is None else tie
-    order = np.lexsort((tie, z))
-    off, adj = _symmetric(I)
-    basin, up, pers = _tomato_tree(z, order, off, adj)
-    minima = np.flatnonzero(basin == np.arange(len(z)))
-    merged = minima[np.isfinite(pers[minima])]
-    p = pers[merged]
-    rank = merged[np.lexsort((z[merged], -p))]          # most persistent first, ties to the deeper minimum
-    if k is None:
-        ps = np.sort(p)[::-1]
-        n_keep = int(np.argmax(ps[:-1] - ps[1:])) + 1 if len(ps) > 1 else len(ps)
-    else:
-        n_keep = max(k - int((~np.isfinite(pers[minima])).sum()), 0)
-    keep = np.zeros(len(z), dtype=bool)
-    keep[minima[~np.isfinite(pers[minima])]] = True
-    keep[rank[:n_keep]] = True
-    top = minima.copy()                                 # the surviving minimum each minimum ends up in
-    lookup = np.full(len(z), -1, dtype=np.int64)
-    lookup[minima] = np.arange(len(minima))
-    for i, mnm in enumerate(minima):
-        r = mnm
-        while not keep[r]:
-            r = up[r]
-        top[i] = r
-    roots = top[lookup[basin]]
-    reps, labels = np.unique(roots, return_inverse=True)
-    return labels, reps
-
-
-def lift_cluster(X, k=None, m=M, eta=None, T=None, graph=None, beta=0.0):
-    eta = DEFAULTS["eta"] if eta is None else eta
-    T = DEFAULTS["T"] if T is None else T
-    D, I = graph if graph is not None else knn_graph(X, m)
-    r = reference_radius(D)
-    z = lift(D, I, r, T, eta, beta)
-    labels, reps = merge(z, I, k, tie=D.mean(1))
-    return labels, reps, z
 
 
 # --------------------------------------------------------------------------------------------- data
 
 def dataset(name):
     from sklearn import datasets as skd
-    from kmeans_accel import datasets
+    from liftclust import datasets
 
     if name.startswith("gmm"):                                  # gmm-n-d-k-sep-seed
         _, n, d, k, sep, seed = name.split("-")
@@ -378,8 +164,6 @@ def develop(out=DEV):
 
 
 def evaluate(out=OUT, sets=EVAL_SETS):
-    if DEFAULTS["eta"] is None:
-        raise SystemExit("fix DEFAULTS from develop() first")
     old = pd.read_csv(out) if os.path.exists(out) else None
     done = set(old.data) if old is not None else set()
     for name in sets:

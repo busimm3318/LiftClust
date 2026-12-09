@@ -6,8 +6,8 @@ where four common pipelines call k-means, with nothing else changed and no retun
 is the mean of its members.
 
     ivf     vector search (RAG retrieval): FAISS IndexIVFFlat, nlist = 1024, trained on the same 262,144-vector
-            samples as section 19 (seeds 0 and 1) of SIFT1M and GloVe-1.2M; reference FAISS k-means with
-            25 iterations (its default; the section 19 runs). Measures: vectors scanned per query at
+            samples as the k-means reference (experiments/common.py; seeds 0 and 1) of SIFT1M and GloVe-1.2M; reference
+            FAISS k-means with 25 iterations (its default; results/ivf_kmeans_reference.csv). Measures: vectors scanned per query at
             recall@10 = 0.90 and 0.95 (nprobe 1 .. 256), list imbalance, training time
     pq      vector compression: a product quantizer for SIFT1M, 16 sub-vectors of 8 dimensions, 256 centers
             each, trained on 65,536 vectors of the seed-0 sample; reference FAISS's PQ training (k-means,
@@ -91,7 +91,7 @@ def _save(rows, key):
 # --------------------------------------------------------------------------------------------- tasks
 
 def ivf():
-    from experiments.ivf_markov import evaluate, load, prefix
+    from experiments.common import evaluate, load, prefix
 
     rows = []
     for name in ("sift", "glove"):
@@ -111,7 +111,7 @@ def ivf():
 def pq():
     import faiss
 
-    from experiments.ivf_markov import load, prefix
+    from experiments.common import load, prefix
 
     xb, xq, gt = load("sift")
     xt = np.load(prefix("sift", 0) + "-xt.npy")[:65_536]
@@ -346,7 +346,7 @@ def budget_report():
 # --------------------------------------------------------------------------------------------- verdict
 
 def report():
-    from experiments.ivf_markov import OUT as IVF_OUT, cost_at
+    from experiments.common import IVF_REF as IVF_OUT, cost_at
 
     verdict = {}
     if os.path.exists(OUT["ivf"]):
@@ -390,9 +390,9 @@ def figure(out=None):
     import matplotlib.pyplot as plt
     from matplotlib.ticker import FuncFormatter, LogLocator, NullFormatter
 
-    from experiments.accelerators_markov import _korean_font
-    from experiments.analyze_markov_tail import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
-    from experiments.ivf_markov import OUT as IVF_OUT
+    from experiments.common import korean_font as _korean_font
+    from experiments.common import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
+    from experiments.common import IVF_REF as IVF_OUT
     from experiments.lift_cluster import OUT as EVAL_OUT
 
     plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})

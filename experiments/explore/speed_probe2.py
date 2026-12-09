@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 import numpy as np, faiss
-from experiments.ivf_markov import prefix
+from experiments.common import prefix
 from experiments import lift_cluster as lc
 from sklearn.metrics import adjusted_rand_score as ari
 

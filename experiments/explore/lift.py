@@ -10,7 +10,7 @@ os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
 import sys, time, numpy as np, faiss, pandas as pd
 sys.path.insert(0, ROOT)
 from sklearn.metrics import adjusted_rand_score as ari
-from kmeans_accel import datasets
+from liftclust import datasets
 
 def lift(X, r, steps=40, eta=None, block=2000):
     n = len(X); z = np.zeros(n); eta = r if eta is None else eta

@@ -1,7 +1,7 @@
 """Lift clustering on data that keeps arriving: an incremental neighbour graph, warm-started heights,
 and shaving from the top (the author's proposals), against the usual stream clusterers.
 
-Streams (low dimension, the setting where lift is at home; section 20.8)
+Streams (low dimension, the setting where lift is at home; docs/results.md section 8)
     synth-2d, synth-5d   30 batches of 1,000 points, seeds 0 and 1: A persistent and dense (sd 0.6), B persistent and
                          sparse (sd 1.6), C drifting (its center moves 6 units over the stream), D emerging (from batch
                          10), E transient (batches 5-14 only), and 10 % uniform background noise; the window is the last
@@ -53,9 +53,9 @@ import time
 
 import numpy as np
 import pandas as pd
-from numba import njit
 
 from experiments import lift_cluster as lc
+from liftclust.stream import LiftStream, _labels  # noqa: F401
 
 RESULTS = os.path.join(os.path.dirname(__file__), "results")
 OUT = os.path.join(RESULTS, "lift_stream.csv")
@@ -106,100 +106,7 @@ def mnist_stream(n_batches=20, per=2000):
 
 
 # --------------------------------------------------------------------------------------------- incremental lift
-
-@njit(cache=True)
-def _reverse(I, D, new_rows, cand_I, cand_D, n_old):
-    """Existing point j takes new point q into its list when q is nearer than j's farthest neighbour."""
-    for a in range(len(new_rows)):
-        q = new_rows[a]
-        for b in range(cand_I.shape[1]):
-            j = cand_I[a, b]
-            if j < 0 or j >= n_old:
-                continue
-            w = 0
-            for c in range(1, I.shape[1]):
-                if D[j, c] > D[j, w]:
-                    w = c
-            if cand_D[a, b] < D[j, w]:
-                dup = False
-                for c in range(I.shape[1]):
-                    if I[j, c] == q:
-                        dup = True
-                if not dup:
-                    I[j, w] = q
-                    D[j, w] = cand_D[a, b]
-
-
-def _search(P, rows, m):
-    import faiss
-
-    idx = faiss.IndexFlatL2(P.shape[1])
-    idx.add(np.ascontiguousarray(P, dtype=np.float32))
-    Dq, Iq = idx.search(np.ascontiguousarray(P[rows], dtype=np.float32), m + 1)
-    out_I = np.full((len(rows), m), -1, dtype=np.int64)
-    out_D = np.full((len(rows), m), np.inf)
-    for a, r in enumerate(rows):
-        keep = Iq[a] != r
-        ii, dd = Iq[a][keep][:m], Dq[a][keep][:m]
-        out_I[a, :len(ii)] = ii
-        out_D[a, :len(dd)] = np.sqrt(np.maximum(dd, 0))
-    return out_I, out_D
-
-
-def _labels(P, D, I, z, k, alpha):
-    labels, reps = lc.merge(z, I, k, tie=D.mean(1))
-    if alpha > 0:
-        dens = 1.0 / (D.mean(1) + 1e-300)
-        labels = np.where(dens < alpha * dens[reps][labels], -1, labels)
-    return labels
-
-
-class LiftStream:
-    def __init__(self, m=M, alpha=ALPHA, steps=T_WARM):
-        self.m, self.alpha, self.steps = m, alpha, steps
-        self.P = None
-
-    def update(self, Xb, t, k, expire_before=None):
-        m = self.m
-        if self.P is None:                                       # first batch: from scratch
-            self.P, self.birth = Xb.copy(), np.full(len(Xb), t)
-            self.I, self.D = _search(self.P, np.arange(len(Xb)), m)
-            self.z = np.zeros(len(Xb))
-            steps = lc.DEFAULTS["T"]
-        else:
-            steps = self.steps
-            if expire_before is not None:                        # points leaving the window
-                keep = self.birth >= expire_before
-                if not keep.all():
-                    new_id = np.cumsum(keep) - 1
-                    I = np.where(self.I >= 0, self.I, 0)
-                    valid = (self.I >= 0) & keep[I]
-                    self.I = np.where(valid, new_id[I], -1)[keep]
-                    self.D = np.where(valid, self.D, np.inf)[keep]
-                    self.P, self.birth, self.z = self.P[keep], self.birth[keep], self.z[keep]
-            n_old = len(self.P)
-            self.P = np.vstack([self.P, Xb])
-            self.birth = np.concatenate([self.birth, np.full(len(Xb), t)])
-            new_rows = np.arange(n_old, len(self.P))
-            cI, cD = _search(self.P, new_rows, m)
-            self.I = np.vstack([self.I, cI])
-            self.D = np.vstack([self.D, cD])
-            _reverse(self.I, self.D, new_rows, cI, cD, n_old)
-            short = np.flatnonzero((self.I[:n_old] < 0).any(1))   # lists that lost neighbours
-            if len(short):
-                sI, sD = _search(self.P, short, m)
-                self.I[short], self.D[short] = sI, sD
-            zn = np.array([self.z[[j for j in row if 0 <= j < n_old]].mean() if (row[(row >= 0) & (row < n_old)]).size
-                           else 0.0 for row in cI])
-            self.z = np.concatenate([self.z, zn])
-        r = lc.reference_radius(self.D)
-        D2 = np.ascontiguousarray(self.D * self.D)
-        f = np.empty(len(self.P))
-        for _ in range(steps):
-            lc._near_share(D2, np.ascontiguousarray(self.I), self.z, r * r, f)
-            self.z += lc.DEFAULTS["eta"] * r * (1.0 - 2.0 * f)
-            self.z -= self.z.mean()
-        return _labels(self.P, self.D, self.I, self.z, k, self.alpha)
+# (LiftStream lives in the liftclust package)
 
 
 def lift_recompute(P, k, alpha=ALPHA):
@@ -379,8 +286,8 @@ def figure(out=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    from experiments.accelerators_markov import _korean_font
-    from experiments.analyze_markov_tail import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
+    from experiments.common import korean_font as _korean_font
+    from experiments.common import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE
 
     plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
     df = pd.read_csv(OUT)

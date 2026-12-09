@@ -59,8 +59,8 @@ print(pd.DataFrame(rows).round(3).to_string(index=False))
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from experiments.accelerators_markov import _korean_font
-from experiments.analyze_markov_tail import INK, INK2, SERIES, SURFACE
+from experiments.common import korean_font as _korean_font
+from experiments.common import INK, INK2, SERIES, SURFACE
 plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
 titles = ["수평으로 깎기 (절대 높이)", "최저점을 지나는 기울인 평면 기준", "자기 분지 바닥 기준 높이", "자기 분지 봉우리 대비 밀도"]
 fig, ax = plt.subplots(1, 4, figsize=(18, 4.6))

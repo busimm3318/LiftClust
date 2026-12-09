@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "liftclust"
+dynamic = ["version"]
+description = "LiftClust: clustering by lifting every point along an extra height axis and running downhill (kNN graph + iterated lifting + persistence merge)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "numba>=0.59", "faiss-cpu>=1.7"]
+keywords = ["clustering", "density-based clustering", "mode seeking", "ToMATo", "persistence", "kNN graph", "streaming"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.urls]
+Repository = "https://github.com/busimm3318/LiftClust"
+Results = "https://github.com/busimm3318/LiftClust/blob/main/docs/results.md"
+
+[project.optional-dependencies]
+nndescent = ["pynndescent>=0.5"]
+# research code (experiments/) lives in the repository only
+experiments = ["pandas", "scipy", "scikit-learn>=1.3", "matplotlib", "h5py", "pynndescent", "umap-learn", "river"]
+dev = ["pytest", "scikit-learn>=1.3"]
+
+[tool.setuptools.packages.find]
+include = ["liftclust*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "liftclust.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

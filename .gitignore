@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.nbi
+*.nbc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+# downloaded data, fonts and cached training samples / neighbour graphs
+data/
+# scratch output of the exploration scripts
+experiments/explore/out/

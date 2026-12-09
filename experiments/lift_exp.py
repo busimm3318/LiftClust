@@ -1,20 +1,20 @@
-"""Lift clustering with an exponential descent (the author's follow-up to section 20).
+"""Lift clustering with an exponential descent (the author's follow-up to the first evaluation).
 
 The descent of an element grows with the share f of its m neighbours that are near in the lifted space.
 Section 20 used it linearly (z += eta r (1 - 2 f)); here f is replaced by g(f) = (exp(beta f) - 1) /
 (exp(beta) - 1), so that dense elements sink disproportionately and, the author expects, the basins
-separate better. Everything else is as in section 20 (m = 32, r rule, eta = 0.05, T = 20, persistence
+separate better. Everything else is as in lift_cluster (m = 32, r rule, eta = 0.05, T = 20, persistence
 merge to k).
 
-    beta        chosen on the three development mixtures of section 20 only, from {1, 2, 4, 8}: the largest mean
+    beta        chosen on the three development mixtures of lift_cluster only, from {1, 2, 4, 8}: the largest mean
                 ARI with k given (ties to the smaller beta); then fixed in BETA
-    evaluation  the seven clustering sets of section 20.3 (ARI, number of basins before merging), and the five
-                k-means replacement tests of sections 20.5-20.6 with their pre-registered criteria, against the
+    evaluation  the seven clustering sets of docs/results.md section 3 (ARI, number of basins before merging), and the five
+                k-means replacement tests of sections 5-6 with their pre-registered criteria, against the
                 same k-means references (their earlier runs are reused): IVF search (SIFT1M, GloVe-1.2M), PQ
                 codebooks (SIFT1M), cluster-then-label (MNIST), topic clustering (20 Newsgroups), clusters =
                 labels (H1, H2; MNIST, Fashion-MNIST, 20 Newsgroups, digits)
 
-Pre-registered (before the runs): the exponential descent changes the verdict of section 20 if it passes
+Pre-registered (before the runs): the exponential descent changes the verdict of sections 5-6 if it passes
 any of the five replacement criteria that the linear lift failed; it is reported as improving lift
 clustering if its mean ARI over the seven evaluation sets is above the linear lift's.
 
@@ -99,8 +99,8 @@ def evaluate():
 
 
 def _ivf_graph(name, seed):
-    """The m-NN graph of a section-19 training sample, cached (it does not depend on beta)."""
-    from experiments.ivf_markov import prefix
+    """The m-NN graph of a reference training sample, cached (it does not depend on beta)."""
+    from experiments.common import prefix
 
     path = os.path.join(CACHE, f"{name}-s{seed}-knn32.npz")
     xt = np.load(prefix(name, seed) + "-xt.npy")
@@ -117,7 +117,7 @@ def tasks(which=("topics", "ctl", "pq", "budget", "ivf")):
     if "topics" in which:
         from sklearn.metrics import adjusted_rand_score, normalized_mutual_info_score
 
-        # the topics test of section 20.5 clusters all 18,846 posts
+        # the topics test of section 5 clusters all 18,846 posts
         from sklearn.datasets import fetch_20newsgroups
         from sklearn.decomposition import TruncatedSVD
         from sklearn.feature_extraction.text import TfidfVectorizer
@@ -155,7 +155,7 @@ def tasks(which=("topics", "ctl", "pq", "budget", "ivf")):
     if "pq" in which:
         import faiss
 
-        from experiments.ivf_markov import load, prefix
+        from experiments.common import load, prefix
 
         xb, xq, gt = load("sift")
         xt = np.load(prefix("sift", 0) + "-xt.npy")[:65_536]
@@ -207,7 +207,7 @@ def tasks(which=("topics", "ctl", "pq", "budget", "ivf")):
             print(name, "done", flush=True)
         pd.DataFrame(rows).to_csv(OUT["budget"], index=False)
     if "ivf" in which:
-        from experiments.ivf_markov import evaluate as ivf_eval, load
+        from experiments.common import evaluate as ivf_eval, load
 
         rows = []
         for name in ("sift", "glove"):
@@ -227,7 +227,7 @@ def tasks(which=("topics", "ctl", "pq", "budget", "ivf")):
 
 
 def report():
-    from experiments.ivf_markov import OUT as IVF_OUT, cost_at
+    from experiments.common import IVF_REF as IVF_OUT, cost_at
 
     if os.path.exists(OUT["eval"]):
         e = pd.read_csv(OUT["eval"])

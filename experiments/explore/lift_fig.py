@@ -6,8 +6,8 @@ os.makedirs(os.path.join(HERE, "out"), exist_ok=True)
 import sys, pickle, numpy as np, faiss
 sys.path.insert(0, ROOT)
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
-from experiments.accelerators_markov import _korean_font
-from experiments.analyze_markov_tail import INK, INK2, SURFACE, SERIES
+from experiments.common import korean_font as _korean_font
+from experiments.common import INK, INK2, SURFACE, SERIES
 from sklearn.metrics import adjusted_rand_score as ari
 OUT = os.path.join(HERE, "out") + os.sep
 plt.rcParams.update({"font.family": _korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})

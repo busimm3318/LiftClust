@@ -8,7 +8,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, ROOT)
 from lift import lift, basins, kmeans_ari
 from sklearn.metrics import adjusted_rand_score as ari
-from kmeans_accel import datasets
+from liftclust import datasets
 OUT = os.path.join(HERE, "out") + os.sep
 cases = [("2D, 6 blobs, well apart (sep 6)", (4000, 2, 6, 6.0, 1), (0.3, 0.5, 1.0, 2.0)),
          ("2D, 6 blobs, overlapping (sep 3)", (4000, 2, 6, 3.0, 1), (0.3, 0.5, 1.0, 2.0)),
