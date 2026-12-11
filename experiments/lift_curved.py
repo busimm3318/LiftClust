@@ -154,6 +154,7 @@ def figure(out=None):
     X, y = data(2)
     D, I, z, labels, reps = landscape(X)
     h, u, _ = heights_above(X, D, z, labels, reps)
+    tie = D.mean(1)
 
     def style(ax, t):
         ax.set_facecolor(SURFACE)
@@ -163,72 +164,75 @@ def figure(out=None):
             sp.set_visible(False)
         ax.set_title(t, loc="left", fontsize=11, color=INK, fontweight="bold")
 
-    fig = plt.figure(figsize=(17, 9.6))
-    gs = fig.add_gridspec(2, 3)
-    # (1) cross-section through the four cluster centres: landscape and the raised blades
-    ax = fig.add_subplot(gs[0, :2])
+    fig = plt.figure(figsize=(17, 9.8))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1.35, 1])
+    # (1) the idea on the 2-D set: a cross-section through the four cluster centres
+    ax = fig.add_subplot(gs[0, 0])
     cx = np.array([c[0] for c, _, _ in SPEC], dtype=float)
     cy = np.array([c[1] for c, _, _ in SPEC], dtype=float)
-    path_y = np.interp(X[:, 0], cx, cy)
-    near = np.abs(X[:, 1] - path_y) < 0.6
-    ax.scatter(X[near & (y >= 0), 0], z[near & (y >= 0)], s=6, color=INK2, alpha=0.5, lw=0, label="군집 원소")
-    ax.scatter(X[near & (y < 0), 0], z[near & (y < 0)], s=14, marker="x", color=SERIES[1], lw=1, label="잡음")
-    xs = np.linspace(-18, 20, 600)
-    P = np.c_[xs, np.interp(xs, cx, cy)]
-    a, s = dents(X, z, labels, reps)
-    up = surface(P, X[reps], a, s)
-    for lam, ls in ((0.0, ":"), (0.25, "--"), (1.0, "-")):
+    near = np.abs(X[:, 1] - np.interp(X[:, 0], cx, cy)) < 0.6
+    ax.scatter(X[near & (y >= 0), 0], z[near & (y >= 0)], s=6, color=INK2, alpha=0.45, lw=0, label="군집 원소")
+    ax.scatter(X[near & (y < 0), 0], z[near & (y < 0)], s=16, marker="x", color=SERIES[1], lw=1, label="잡음")
+    xs = np.linspace(-18, 20, 800)
+    a_, s_ = dents(X, z, labels, reps)
+    up = surface(np.c_[xs, np.interp(xs, cx, cy)], X[reps], a_, s_)
+    top = z.max()
+    for lam, ls, name in ((0.0, ":", "$\\lambda$ = 0 (평평한 자르기)"), (0.5, "-", "$\\lambda$ = 0.5 (반만큼 납작)"), (1.0, "--", "$\\lambda$ = 1 (바닥 깊이 그대로)")):
         hv = h[f"curved lambda={lam:g}"]
-        c = hv[keep_mask(hv, D.mean(1))].max()
-        ax.plot(xs, lam * up + c, ls, lw=2, color=SERIES[0],
-                label=f"칼날 λ = {lam:g}" + (" (평평한 자르기)" if lam == 0 else " (바닥을 그대로)" if lam == 1 else " (납작하게)"))
-    ax.set_xlabel("네 군집 중심을 잇는 선을 따른 위치 (선에서 0.6 안의 원소)", color=INK2)
+        blade = lam * up + hv[keep_mask(hv, tie)].max()
+        top = max(top, blade.max())
+        ax.plot(xs, blade, ls, lw=2, color=SERIES[0], label=f"칼날 {name}")
+    lo, span = z.min(), top - z.min()
+    for c_x, (_, sd, n) in zip(cx, SPEC):
+        ax.text(c_x, lo - 0.03 * span, f"{n}개, 표준편차 {sd}", ha="center", va="top", fontsize=8.5, color=INK2)
+    ax.set_ylim(lo - 0.12 * span, top + 0.05 * span)
+    ax.set_xlabel("네 군집 중심을 잇는 선을 따른 위치 (2차원, 선에서 0.6 안의 원소)", color=INK2)
     ax.set_ylabel("들어 올린 높이 z", color=INK2)
-    ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=2, labelcolor=INK2)
-    for (cxx, _), (_, sd, n) in zip(zip(cx, cy), SPEC):
-        ax.text(cxx, ax.get_ylim()[0], f"{n}개, 표준편차 {sd}", ha="center", va="bottom", fontsize=8.5, color=INK2)
-    style(ax, "2차원 단면: 납작한 곡면 칼날을 70%가 남을 때까지 올리고, 위로 튀어나온 만큼 깎는다")
-    # (2) trade-off: worst cluster kept against noise kept
-    ax = fig.add_subplot(gs[0, 2])
+    ax.legend(frameon=False, fontsize=9, loc="center right", labelcolor=INK2)
+    style(ax, "칼날: 분지마다 움푹한 곡면을 $\\lambda$배로 납작하게 하고, 70%가 남을 때까지 올려 위를 깎는다")
+    # (2) summary J against lambda, per dimension
+    ax = fig.add_subplot(gs[0, 1])
+    dims = (2, 5, 10, 20)
+    colors = dict(zip(dims, SERIES[:4]))
     marks = {2: "o", 5: "s", 10: "^", 20: "D"}
-    for d in (2, 5, 10, 20):
+    for d in dims:
         g = df[df.d == d]
-        cv = g[g.rule.str.startswith("curved")]
-        ax.plot(cv.noise, cv["worst cluster"], "-", marker=marks[d], ms=6, lw=1.6, color=SERIES[0],
-                label=f"곡면 λ 0 → 1, {d}차원")
-        for rule, colr in (("density ratio to own peak", SERIES[2]), ("tilted plane", SERIES[3]),
-                           ("above own floor", INK2)):
-            r_ = g[g.rule == rule].iloc[0]
-            ax.plot(r_.noise, r_["worst cluster"], marks[d], ms=7, color=colr, mec=SURFACE, mew=1)
-    for rule, colr, name in (("density ratio to own peak", SERIES[2], "밀도 비"), ("tilted plane", SERIES[3], "기울어진 평면"),
-                             ("above own floor", INK2, "자기 분지 바닥 위")):
-        ax.plot([], [], "o", color=colr, label=name)
-    ax.set_xlabel("잡음이 남은 비율 (낮을수록 좋음)", color=INK2)
-    ax.set_ylabel("가장 덜 남은 군집의 비율 (높을수록 좋음)", color=INK2)
-    ax.legend(frameon=False, fontsize=8, loc="lower right", labelcolor=INK2)
-    style(ax, "남길 것과 깎을 것 (모양 = 차원)")
-    # (3-5) 2-D maps: kept and cut
-    best = df[(df.d == 2) & df.rule.str.startswith("curved")].sort_values("J").iloc[-1].rule
-    for j, (rule, name) in enumerate((("curved lambda=0", "평평한 자르기 (λ = 0)"), (best, f"곡면, 가장 좋은 λ ({best.split('=')[1]})"),
-                                      ("density ratio to own peak", "밀도 비 (10절)"))):
+        cv = g[g.rule.str.startswith("curved")].copy()
+        cv["lam"] = cv.rule.str.split("=").str[1].astype(float)
+        ax.plot(cv.lam, cv.J, "-", marker=marks[d], ms=6, lw=2, color=colors[d])
+        dr = g[g.rule == "density ratio to own peak"].J.iloc[0]
+        ax.axhline(dr, color=colors[d], lw=1.2, ls=":")
+        ax.annotate(f"{d}차원", (1.0, cv.J.iloc[-1]), xytext=(6, 0), textcoords="offset points", va="center",
+                    fontsize=9, color=INK2)
+    ax.set_xlim(-0.03, 1.12)
+    ax.set_xlabel("$\\lambda$ (0 = 평평, 1 = 분지 바닥 깊이 그대로)\n실선: 곡면 칼날, 점선: 같은 차원의 밀도 비 규칙 (10절)", color=INK2)
+    ax.set_ylabel("J = 가장 덜 남은 군집의 비율 - 남은 잡음의 비율", color=INK2)
+    style(ax, "2차원에서는 효과가 없고, 5–20차원에서는 중간 $\\lambda$가 가장 좋다")
+    # (3, 4) what is kept, per cluster, at 2-D and 10-D
+    shades = ["#0d3b73", "#2a78d6", "#7fb0ea", "#c9ddf6"]          # densest -> sparsest (one hue, dark -> light)
+    rules = [("curved lambda=0", "평평 ($\\lambda$ = 0)"), ("curved lambda=0.5", "곡면 $\\lambda$ = 0.5"), ("curved lambda=1", "곡면 $\\lambda$ = 1"),
+             ("tilted plane", "기울어진 평면"), ("density ratio to own peak", "밀도 비")]
+    for j, d in enumerate((2, 10)):
         ax = fig.add_subplot(gs[1, j])
-        keep = keep_mask(h[rule], D.mean(1))
-        ax.scatter(X[~keep, 0], X[~keep, 1], s=3, color=GRIDLINE, lw=0)
-        for c in range(4):
-            sel = keep & (y == c)
-            ax.scatter(X[sel, 0], X[sel, 1], s=3, color=SERIES[0], lw=0)
-        ax.scatter(X[keep & (y < 0), 0], X[keep & (y < 0), 1], s=10, marker="x", color=SERIES[1], lw=0.8)
-        r_ = df[(df.d == 2) & (df.rule == rule)].iloc[0]
-        ax.set_xlim(-19, 21)
-        ax.set_ylim(-11, 13)
-        ax.set_aspect("equal")
-        ax.text(0.02, 0.02, "군집별 남은 비율 " + " / ".join(f"{r_[f'c{c}']:.2f}" for c in range(4)) + f"\n잡음 {r_.noise:.2f}",
-                transform=ax.transAxes, fontsize=8.5, color=INK2)
-        style(ax, name)
-    fig.text(0.01, 0.005, "아래 지도: 파란 점 = 남은 군집 원소, 주황 x = 남은 잡음, 회색 = 깎인 원소. 모든 규칙이 70%를 남긴다.",
-             fontsize=9, color=INK2)
-    fig.suptitle("평면 대신 납작한 곡면으로 깎기", x=0.01, ha="left", fontsize=12.5, color=INK, fontweight="bold")
-    fig.tight_layout(rect=(0, 0.02, 1, 0.96))
+        g = df[df.d == d].set_index("rule")
+        w = 0.15
+        for i, (rule, _) in enumerate(rules):
+            vals = [g.loc[rule, f"c{c}"] for c in range(4)] + [g.loc[rule, "noise"]]
+            for q, v in enumerate(vals):
+                ax.bar(i + (q - 2) * w, v, w * 0.9, color=shades[q] if q < 4 else SERIES[1],
+                       label=None if i else (["가장 빽빽한 군집 (3000개)", "둘째 (1500개)", "셋째 (800개)",
+                                              "가장 성긴 군집 (400개)", "잡음 (1000개)"][q]))
+        ax.set_xticks(range(len(rules)), [r_[1] for r_ in rules], fontsize=9.5, color=INK2)
+        ax.set_ylim(0, 1.18)
+        ax.set_ylabel("남은 비율 (전체의 70%를 남김)", color=INK2)
+        if j == 0:
+            ax.legend(frameon=False, fontsize=8.5, ncol=3, loc="upper left", labelcolor=INK2)
+        if d == 10:
+            ax.text(3, 1.02, "평면이 하나로 정해지지 않음\n(계수 11개, 바닥 4개)", ha="center", fontsize=8.5, color=INK2)
+        style(ax, f"{d}차원: 무엇이 남았나")
+    fig.suptitle("평면 대신 납작한 곡면으로 깎기 (밀도가 다른 군집 4개 + 잡음, 모든 규칙이 70%를 남김)",
+                 x=0.01, ha="left", fontsize=12.5, color=INK, fontweight="bold")
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
     out = out or os.path.join(FIG, "fig24_curved_shave.png")
     fig.savefig(out, dpi=150)
     plt.close(fig)
