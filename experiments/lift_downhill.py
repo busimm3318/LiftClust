@@ -110,33 +110,50 @@ def cluster(out=OUT["cluster"]):
     return rows
 
 
-def ivf(out=OUT["ivf"]):
+CONFIGS = [(md, T) for md in (4, 8, 16) for T in (1, 5, 20)] + [(32, 20)]
+
+
+def _label(md, T):
+    return "lift (current)" if md == 32 else f"lift m_d={md}, T={T}"
+
+
+def ivf(out=OUT["ivf"], datasets=("sift", "glove")):
+    """Resumable: (dataset, seed, method) rows already in `out` are kept and not run again (the first run was stopped
+    by the 2-hour limit of a background job after the SIFT seeds and 7 GloVe seed-0 methods)."""
     import faiss
 
     from experiments.common import evaluate, load, prefix
 
     X = np.random.default_rng(0).normal(size=(3000, 8))
     lc.lift_cluster(X, 5, graph=lc.knn_graph(X, method="nndescent"))
-    rows = []
-    for name in ("sift", "glove"):
+    old = pd.read_csv(out) if os.path.exists(out) else None
+    done = set(zip(old.dataset, old.seed, old.method)) if old is not None else set()
+    rows = old.to_dict("records") if old is not None else []
+    for name in datasets:
         xb, xq, gt = load(name)
         for seed in (0, 1):
+            todo = [c for c in CONFIGS if (name, seed, _label(*c)) not in done]
+            if not todo and (name, seed, "kmeans") in done:
+                continue
             p = prefix(name, seed)
             xt, C0 = np.load(p + "-xt.npy"), np.load(p + "-C0.npy").astype(np.float32)
             built = {}
-            t0 = time.perf_counter()
-            km = faiss.Kmeans(xt.shape[1], 1024, niter=25, seed=seed, max_points_per_centroid=10 ** 9, verbose=False)
-            km.train(xt, init_centroids=C0)
-            built["kmeans"] = (km.centroids, time.perf_counter() - t0, {})
-            t0 = time.perf_counter()
-            X64 = np.ascontiguousarray(xt, dtype=np.float64)
-            D, I = lc.knn_graph(X64, method="nndescent")
-            t_graph = time.perf_counter() - t0
-            r, tie = lc.reference_radius(D), D.mean(1)
-            t1 = time.perf_counter()
-            path = lift_path(D, I, r, lc.DEFAULTS["eta"], steps=20)
-            t_step = (time.perf_counter() - t1) / 20
-            for md, T in [(md, T) for md in (4, 8, 16) for T in (1, 5, 20)] + [(32, 20)]:
+            if (name, seed, "kmeans") not in done:
+                t0 = time.perf_counter()
+                km = faiss.Kmeans(xt.shape[1], 1024, niter=25, seed=seed, max_points_per_centroid=10 ** 9,
+                                  verbose=False)
+                km.train(xt, init_centroids=C0)
+                built["kmeans"] = (km.centroids, time.perf_counter() - t0, {})
+            if todo:
+                t0 = time.perf_counter()
+                X64 = np.ascontiguousarray(xt, dtype=np.float64)
+                D, I = lc.knn_graph(X64, method="nndescent")
+                t_graph = time.perf_counter() - t0
+                r, tie = lc.reference_radius(D), D.mean(1)
+                t1 = time.perf_counter()
+                path = lift_path(D, I, r, lc.DEFAULTS["eta"], steps=20)
+                t_step = (time.perf_counter() - t1) / 20
+            for md, T in todo:
                 Id = np.ascontiguousarray(I[:, :md])
                 t2 = time.perf_counter()
                 labels, reps = lc.merge(path[T - 1], Id, 1024, tie=tie)
@@ -145,7 +162,7 @@ def ivf(out=OUT["ivf"]):
                 np.add.at(C, labels, X64)
                 C = (C / np.bincount(labels, minlength=kk)[:, None]).astype(np.float32)
                 secs = t_graph + t_step * T + time.perf_counter() - t2        # graph, T lifting steps, merge, means
-                label = "lift (current)" if md == 32 else f"lift m_d={md}, T={T}"
+                label = _label(md, T)
                 built[label] = (C, secs, dict(md=md, steps=T, largest=float(np.bincount(labels).max() / len(labels))))
             for method, (C, secs, info) in built.items():
                 for row in evaluate(xb, xq, gt, np.ascontiguousarray(C, dtype=np.float32)):
@@ -203,4 +220,8 @@ def report():
 
 
 if __name__ == "__main__":
-    {"cluster": cluster, "ivf": ivf, "report": report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "report"
+    if cmd == "ivf" and len(sys.argv) > 2:
+        ivf(datasets=tuple(sys.argv[2:]))
+    else:
+        {"cluster": cluster, "ivf": ivf, "report": report}[cmd]()
