@@ -10,6 +10,7 @@ Surface (fixed before the runs)
                 median distance of the basin's members to its floor / sqrt(d) (the spread of a d-dimensional Gaussian),
                 depths a_i solved so that u passes exactly through every floor height z_i (a k x k linear system,
                 unique for distinct floors in any dimension); far from every basin u returns to 0, the mean height
+                (width amended before the second run, see below)
     flatten   the blade is lambda u(x) + c: lambda = 1 copies the floors, smaller lambda makes the dents shallower,
               lambda = 0 is the flat cut. lambda in {0, 0.1, 0.25, 0.5, 0.75, 1}
     raise     c is raised until 70 % of the elements lie below the blade (the same share as section 10); the 30 %
@@ -34,6 +35,17 @@ Expected before the run
     3. A middle lambda should beat the flat cut and the tilted plane; whether any lambda beats the density ratio
        (J about 0.24 in section 10) is open. lambda = 1 may well be best, which would mean flattening does not help.
     4. In d >= 5 the tilted plane is ill-posed (k = 4 < d + 1) while the surface stays well defined.
+
+Amendment (after the first run, which is kept in results/lift_curved_v1.csv; its 2-D rows reproduced section 10
+exactly). Two faults of the operationalisation showed in d >= 5, both fixed before the second run:
+    (a) "cut the largest 30 %" was a quantile threshold, h <= quantile(h, 0.7). In d >= 5 more than 30 % of the
+        elements share the top height (the noise and the sparsest cluster never count a neighbour as near), so the
+        threshold kept everything (the flat cut kept 100 %). Now exactly 70 % are kept by rank, ties broken as the
+        merge breaks them (smaller mean neighbour distance first).
+    (b) the dent width s_i = median distance / sqrt(d) shrinks with d: the members of a d-dimensional Gaussian lie
+        at about s sqrt(d) from its centre, where the dent has fallen to exp(-d / 2), so in high dimension the
+        surface was flat except at the floors (every lambda gave the same cut in 20-D). Now s_i = median distance /
+        sqrt(2) in every dimension (the 2-D value unchanged), so the dent is exp(-1) deep at the median member.
 
     python -m experiments.lift_curved run | figure
 """
@@ -75,9 +87,8 @@ def landscape(X):
 
 def dents(X, z, labels, reps):
     """Gaussian dents through the floors: (a, s) with u(x_i) = z_i at every floor."""
-    d = X.shape[1]
     F = X[reps]
-    s = np.array([np.median(np.linalg.norm(X[labels == i] - F[i], axis=1)) / np.sqrt(d) for i in range(len(reps))])
+    s = np.array([np.median(np.linalg.norm(X[labels == i] - F[i], axis=1)) / np.sqrt(2) for i in range(len(reps))])
     K = np.exp(-((F[:, None, :] - F[None, :, :]) ** 2).sum(2) / (2 * s[None, :] ** 2))
     return np.linalg.solve(K, z[reps]), s
 
@@ -102,6 +113,13 @@ def heights_above(X, D, z, labels, reps):
     return h, u, bool(rank < X.shape[1] + 1)
 
 
+def keep_mask(h, tie):
+    """Exactly the KEEP share with the smallest h, ties broken by the smaller mean neighbour distance."""
+    keep = np.zeros(len(h), dtype=bool)
+    keep[np.lexsort((tie, h))[:int(round(KEEP * len(h)))]] = True
+    return keep
+
+
 def run(out=OUT):
     rows = []
     for d in (2, 5, 10, 20):
@@ -109,7 +127,7 @@ def run(out=OUT):
         D, I, z, labels, reps = landscape(X)
         h, _, ill = heights_above(X, D, z, labels, reps)
         for rule, hv in h.items():
-            keep = hv <= np.quantile(hv, KEEP)
+            keep = keep_mask(hv, D.mean(1))
             row = dict(d=d, rule=rule, plane_ill_posed=ill if rule == "tilted plane" else np.nan)
             for c in range(4):
                 row[f"c{c}"] = float(keep[y == c].mean())
@@ -161,7 +179,7 @@ def figure(out=None):
     up = surface(P, X[reps], a, s)
     for lam, ls in ((0.0, ":"), (0.25, "--"), (1.0, "-")):
         hv = h[f"curved lambda={lam:g}"]
-        c = np.quantile(hv, KEEP)
+        c = hv[keep_mask(hv, D.mean(1))].max()
         ax.plot(xs, lam * up + c, ls, lw=2, color=SERIES[0],
                 label=f"칼날 λ = {lam:g}" + (" (평평한 자르기)" if lam == 0 else " (바닥을 그대로)" if lam == 1 else " (납작하게)"))
     ax.set_xlabel("네 군집 중심을 잇는 선을 따른 위치 (선에서 0.6 안의 원소)", color=INK2)
@@ -194,7 +212,7 @@ def figure(out=None):
     for j, (rule, name) in enumerate((("curved lambda=0", "평평한 자르기 (λ = 0)"), (best, f"곡면, 가장 좋은 λ ({best.split('=')[1]})"),
                                       ("density ratio to own peak", "밀도 비 (10절)"))):
         ax = fig.add_subplot(gs[1, j])
-        keep = h[rule] <= np.quantile(h[rule], KEEP)
+        keep = keep_mask(h[rule], D.mean(1))
         ax.scatter(X[~keep, 0], X[~keep, 1], s=3, color=GRIDLINE, lw=0)
         for c in range(4):
             sel = keep & (y == c)
