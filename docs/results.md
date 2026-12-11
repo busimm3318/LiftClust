@@ -385,6 +385,21 @@ FAISS 쪽 실무 조언도 같은 방향이다. 칸 크기가 쏠리면 학습 �
 
 참고: [Linde·Buzo·Gray 1980](https://en.wikipedia.org/wiki/Linde%E2%80%93Buzo%E2%80%93Gray_algorithm), [Steinbach 외 2000](https://cs.fit.edu/~pkc/classes/ml-internet/papers/steinbach00kddTM.pdf), [Malinen·Fränti 2014](https://link.springer.com/10.1007/978-3-662-44415-3_4), [SPANN](https://arxiv.org/abs/2111.08566), [Babenko·Lempitsky (IMI)](https://arxiv.org/pdf/1802.02422), [SOAR](https://arxiv.org/html/2404.00774v1), [Georgescu 외 2003](https://mlanthology.org/iccv/2003/georgescu2003iccv-mean), [Beyer 외 1999](https://link.springer.com/chapter/10.1007%2F3-540-49257-7_15), [FAISS FAQ](https://github.com/facebookresearch/faiss/wiki/Faster-search/FAQ)
 
+### 14.1 처방 시험: 곡면 칼날로 칸 채우기 (`experiments/lift_ivf_blade.py`; 기준은 실행 전에 커밋)
+
+14절의 처방 가운데 "분지를 k-means로 쪼개기"(`lift_ivf_split.py`)는 저자의 결정으로 SIFT 시드 0까지만 돌리고 멈췄다. 판정하지 않은 부분 결과는 `lift_ivf_split_partial.csv`에 있다(검색 비용이 k-means 대비 1.02 / 1.03배였는데, 같은 1단계 수의 2단계 k-means가 1.01 / 1.02배를 2.5초에 냈다). 대신 저자가 고른 처방은 10.1절의 곡면 칼날이다. 분지 바닥마다 움푹한 곳을 둔 곡면 u를 λ배로 납작하게 해서 높이에서 빼고(z − λu), 그 지형에서 분지를 다시 찾아 지속성 순으로 1,024칸을 남긴다. λ = 0.5로 미리 고정했다.
+
+| 시드 2개 평균 | 학습 | 칸 수 | 가장 큰 칸 | 재현율 0.90 / 0.95 검색 비용 (k-means 대비) |
+|---|---|---|---|---|
+| SIFT, k-means | 15.4초 | 1,024 | 2,952개 | 1 / 1 |
+| SIFT, LiftClust | 8.1초 | 55 | 163,641개 | 8.64 / 7.44배 |
+| SIFT, LiftClust + 칼날 (λ = 0.5) | 9.8초 | 1,024 | 7,493개 | **1.53 / 1.56배** |
+| GloVe, k-means | 13.7초 | 1,024 | 3,084개 | 1 / 1 |
+| GloVe, LiftClust | 11.9초 | 193 | 51,241개 | 3.16 / 2.70배 |
+| GloVe, LiftClust + 칼날 (λ = 0.5) | 14.3초 | 1,024 | 7,244개 | **1.55 / 1.46배** |
+
+**판정: k-means를 대체하지 못한다(기준 1.01배). 칼날은 LiftClust를 크게 개선한다(맞음).** 칸 수는 두 데이터 모두 1,024개로 채워졌고, 검색 비용은 SIFT 8.6배 → 1.5배, GloVe 3.2배 → 1.5배로 줄었다. 남은 차이는 칸 크기의 쏠림이다(가장 큰 칸이 k-means의 2.3–2.5배, 쏠림 지수 1.6–1.7 대 1.1). λ는 0.25–1에서 거의 차이가 없었다(1.53–1.58배). 실행 전 예상(칸 수는 채우지만 고르지 않아 k-means에 못 미친다)과 같다.
+
 ## 15. 결론과 한계
 
 **결론.** 들어 올리기는 저차원의 모양 있는 군집에서는 좋은 밀도 기반 군집법이다(반달·동심원·비스듬한 덩어리 ARI 0.99–1.00). 하지만 단계마다 기존 방법(ToMATo와 밀도 추정)과 같고, 고유한 부분인 높이의 반복 갱신은 연속 밀도(kNN·DTM)보다 꾸준히 낫지 않았다(UMAP 2차원 두 곳에서만 앞섬). k-means가 쓰이는 실무 자리(검색 칸, 압축 코드북, 준지도 분류, 주제 군집)는 공간을 고르게 덮는 분할을 요구하며, 밀도의 봉우리를 따르는 분할은 이를 대체하지 못한다.
@@ -414,6 +429,7 @@ python -m experiments.lift_speed cluster|stream|ivf|report   # 11.1절
 python -m experiments.lift_neighbours run|report             # 12절
 python -m experiments.lift_sink run|report                   # 13절
 python -m experiments.lift_cells data|figure                 # 14절, 그림 23
+python -m experiments.lift_ivf_blade run|report             # 14.1절
 ```
 
 IVF 기준(FAISS k-means 25회)은 원래 별도의 k-means 연구에서 같은 학습 표본·같은 초기 중심으로 돌린 값이며, `experiments.common reference`가 같은 설정으로 다시 만든다.
