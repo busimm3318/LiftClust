@@ -29,6 +29,10 @@ Expected: splitting fixes the number of cells, so the cost should come close to 
 lift basins are a better first level than k-means's own coarse clusters is open (they follow density, which may put
 whole dense regions in one basin and give it many cells).
 
+Not completed: the author stopped the run after the seed-0 SIFT builds and searches and chose the curved blade as the
+remedy instead (experiments/lift_ivf_blade.py). The partial rows are in results/lift_ivf_split_partial.csv; no
+criterion was judged.
+
     python -m experiments.lift_ivf_split run | report
 """
 from __future__ import annotations
