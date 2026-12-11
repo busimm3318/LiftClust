@@ -186,7 +186,7 @@ def report(out=OUT):
     order = [f"{k} {d}D" for d in (2, 10) for k in KINDS] + ["mnist+fashion 50D"]
     for col in ("auroc", "J"):
         p = g.pivot_table(index="setting", columns="method", values=col).loc[order, list(LIFT + CONTROLS)]
-        best = p[list(CONTROLS)].max(1)
+        best = p[list(CONTROLS)].max(axis=1)
         p["best control"] = best
         p["ratio - best control"] = p["LiftClust density ratio"] - best
         print(col)
@@ -203,5 +203,109 @@ def report(out=OUT):
     return g
 
 
+KIND_KO = {"uniform": "균일 (대조 조건)", "halo": "후광", "bridge": "다리", "junk": "쓰레기 덩어리", "corrupt": "손상",
+           "mnist+fashion": "MNIST + 옷 이미지"}
+METHOD_KO = {"LiftClust density ratio": "LiftClust 밀도 비", "LiftClust height": "LiftClust 높이", "kNN distance": "kNN 거리",
+             "LOF": "LOF", "Isolation Forest": "Isolation Forest", "HDBSCAN GLOSH": "HDBSCAN GLOSH"}
+
+
+def figure(out=None):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+
+    from experiments.common import FIG, GRID as GRIDLINE, INK, INK2, SERIES, SURFACE, korean_font
+
+    plt.rcParams.update({"font.family": korean_font(), "axes.unicode_minus": False, "figure.facecolor": SURFACE})
+    g = table(pd.read_csv(OUT))
+    order = [(k, d) for d in (2, 10) for k in KINDS] + [("mnist+fashion", 50)]
+    labels = [f"{KIND_KO[k]}, {d}차원" if k != "mnist+fashion" else f"{KIND_KO[k]}, PCA 50차원" for k, d in order]
+    methods = LIFT + CONTROLS
+    style_m = {"LiftClust density ratio": (SERIES[0], "o", True), "LiftClust height": (SERIES[0], "o", False),
+               "kNN distance": (SERIES[1], "s", True), "LOF": (SERIES[2], "^", True),
+               "Isolation Forest": (SERIES[3], "D", True), "HDBSCAN GLOSH": (SERIES[4], "v", True)}
+
+    def style(ax, t):
+        ax.set_facecolor(SURFACE)
+        ax.grid(True, color=GRIDLINE, lw=0.8)
+        ax.tick_params(colors=INK2, labelsize=9)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(t, loc="left", fontsize=11, color=INK, fontweight="bold")
+
+    fig = plt.figure(figsize=(17, 11))
+    gs = fig.add_gridspec(2, 3, width_ratios=[1.15, 1.15, 0.9])
+    ypos = np.arange(len(order))[::-1]
+    for col, (metric, title, ref) in enumerate((("auroc", "잡음을 군집보다 높게 매기는가 (AUROC)", 0.5),
+                                               ("J", "잡음 수만큼 깎았을 때 (J = 가장 덜 남은 군집 - 남은 잡음)", 0.0))):
+        ax = fig.add_subplot(gs[0, col])
+        for j, m in enumerate(methods):
+            colr, mk, filled = style_m[m]
+            v = [g[(g.kind == k) & (g.d == d) & (g.method == m)][metric].iloc[0] for k, d in order]
+            ax.scatter(v, ypos + (j - 2.5) * 0.09, s=46, marker=mk, color=colr if filled else SURFACE,
+                       edgecolors=colr, linewidths=1.5, label=METHOD_KO[m] + ("" if m in LIFT else " (대조 방법)"), zorder=3)
+        ax.axvline(ref, color=INK2, lw=1, ls=":")
+        ax.axhline(4.5, color=GRIDLINE, lw=1.2)
+        ax.axhline(0.5, color=GRIDLINE, lw=1.2)
+        ax.set_yticks(ypos, labels if col == 0 else [""] * len(labels), fontsize=9.5, color=INK2)
+        ax.set_xlabel(("무작위 = 0.5, 완벽 = 1" if metric == "auroc" else "완벽 = 1"), color=INK2)
+        if col == 0:
+            handles, names = ax.get_legend_handles_labels()
+        style(ax, title)
+    # difference against the best control method
+    ax = fig.add_subplot(gs[0, 2])
+    p = g.pivot_table(index=["kind", "d"], columns="method", values="auroc")
+    diff = [p.loc[(k, d), "LiftClust density ratio"] - p.loc[(k, d), list(CONTROLS)].max() for k, d in order]
+    best = [METHOD_KO[p.loc[(k, d), list(CONTROLS)].idxmax()] for k, d in order]
+    ax.barh(ypos, diff, height=0.6, color=[SERIES[0] if v >= -0.01 else INK2 for v in diff])
+    ax.axvline(-0.01, color=INK2, lw=1, ls=":")
+    for yy, v, b in zip(ypos, diff, best):
+        ax.text(min(v, 0) - 0.02, yy, f"{v:+.2f} (대조: {b})", ha="right", va="center", fontsize=8.5, color=INK2)
+    ax.set_xlim(-1.35, 0.12)
+    ax.set_yticks(ypos, [""] * len(labels))
+    ax.set_xlabel("밀도 비 - 최고 대조 방법 (파랑: 0.01 안)", color=INK2)
+    style(ax, "가장 좋은 대조 방법과의 AUROC 차이")
+    # change from the uniform control condition
+    cmap = LinearSegmentedColormap.from_list("div", [SERIES[1], "#f3f2ee", SERIES[0]])
+    for j, d in enumerate((2, 10)):
+        ax = fig.add_subplot(gs[1, j])
+        kinds = [k for k in KINDS if k != "uniform"]
+        M = np.array([[p.loc[(k, d), m] - p.loc[("uniform", d), m] for m in methods] for k in kinds])
+        ax.imshow(M, cmap=cmap, vmin=-0.8, vmax=0.8, aspect="auto")
+        for a_ in range(M.shape[0]):
+            for b_ in range(M.shape[1]):
+                ax.text(b_, a_, f"{M[a_, b_]:+.2f}", ha="center", va="center", fontsize=9.5,
+                        color=INK if abs(M[a_, b_]) < 0.5 else SURFACE)
+        ax.set_xticks(range(len(methods)), [METHOD_KO[m].replace(" ", "\n", 1) for m in methods], fontsize=9, color=INK2)
+        ax.set_yticks(range(len(kinds)), [KIND_KO[k] for k in kinds], fontsize=9.5, color=INK2)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_title(f"균일 잡음(대조 조건)에서 바뀐 AUROC, {d}차원", loc="left", fontsize=11, color=INK, fontweight="bold")
+    # J: density ratio against the plain kNN distance (what the per-basin normalisation adds)
+    ax = fig.add_subplot(gs[1, 2])
+    pj = g.pivot_table(index=["kind", "d"], columns="method", values="J")
+    dj = [pj.loc[(k, d), "LiftClust density ratio"] - pj.loc[(k, d), "kNN distance"] for k, d in order]
+    ax.barh(ypos, dj, height=0.6, color=[SERIES[0] if v >= 0 else INK2 for v in dj])
+    for yy, v in zip(ypos, dj):
+        ax.text(v + (0.02 if v >= 0 else -0.02), yy, f"{v:+.2f}", ha="left" if v >= 0 else "right", va="center",
+                fontsize=8.5, color=INK2)
+    ax.axvline(0, color=INK2, lw=1)
+    ax.set_xlim(-0.35, 0.65)
+    ax.set_yticks(ypos, labels, fontsize=8.5, color=INK2)
+    ax.set_xlabel("J 차이: LiftClust 밀도 비 - kNN 거리", color=INK2)
+    style(ax, "분지 정규화가 더하는 것 (같은 이웃 그래프)")
+    fig.suptitle("현실적인 잡음에서의 LiftClust: 대조 방법(표준 이상치 탐지)과 대조 조건(균일 잡음)과의 차이",
+                 x=0.01, ha="left", fontsize=12.5, color=INK, fontweight="bold")
+    fig.legend(handles, names, loc="upper left", bbox_to_anchor=(0.01, 0.965), ncol=6, frameon=False, fontsize=9.5,
+               labelcolor=INK2)
+    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    out = out or os.path.join(FIG, "fig25_noise.png")
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 if __name__ == "__main__":
-    {"run": run, "report": report}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
+    {"run": run, "report": report, "figure": lambda: print(figure())}[sys.argv[1] if len(sys.argv) > 1 else "report"]()
